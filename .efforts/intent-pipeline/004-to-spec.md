@@ -36,12 +36,12 @@ removed from `.research/`.
 - The effort tracker's "Creating specs" section names `to-spec`
 
 **Acceptance criteria:**
-- [ ] `to-spec` exists, cannot be invoked by the model, and holds the spec's shape
+- [x] `to-spec` exists, cannot be invoked by the model, and holds the spec's shape
 - [x] `new-spec <effort>` writes `.efforts/<effort>/spec.md` from the template and prints the path; `--help` answers
 - [x] `new-slice` numbering ignores `spec.md`
 - [x] `block-new-docs` blocks a hand-written new `spec.md` and names `new-spec`
 - [x] The spec template has a section for each item listed under Desired behavior, plus the baseline statement
-- [ ] `to-spec` removes promoted findings from `.research/`
+- [x] `to-spec` removes promoted findings from `.research/`
 - [x] The effort tracker's "Creating specs" section names `to-spec`
 
 **Out of scope:**
