@@ -2,7 +2,7 @@
 
 **Category:** bug
 **Summary:** `link.sh --prune` also removes hook entries whose kit hook no longer exists
-**Status:** ready-for-agent
+**Status:** ready-for-closure
 
 **Current behavior:**
 `link.sh` wires a kit hook by merging its "Wire it up" entry into the
