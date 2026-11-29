@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Claude Code SessionStart hook. Fetches the kit's origin and, when that is
 # safe, fast-forwards the kit to origin/main. CHANGES THE PROJECT'S GIT
-# HISTORY: after a fast-forward it commits .agents, plus the links in HEAD that
-# link.sh --prune removed and nothing else, as "Bump kit to <short sha>", so the
-# project's tree stays clean. The commit runs the project's own commit hooks
-# and signing, unbounded. It pushes nothing, in either repo. If the commit
-# fails it unstages its own paths and says so.
+# HISTORY: after a fast-forward it commits .agents, plus the links and the
+# settings.json in HEAD that link.sh --prune changed and nothing else, as "Bump
+# kit to <short sha>", so the project's tree stays clean. The commit runs the
+# project's own commit hooks and signing, unbounded. It pushes nothing, in
+# either repo. If the commit fails it unstages its own paths and says so.
 #
 # It fast-forwards only when all of these hold; otherwise it prints one line,
 # "kit is N behind origin/main: <reason>" (or ahead, or diverged), and changes
@@ -19,8 +19,10 @@
 # slow fetch prints one line and stops. It always exits 0.
 #
 # After a fast-forward it runs link.sh --prune, prints what that removed, and
-# commits those removals with the bump. It then lists the kit entries that are
-# new and not linked here, without linking them.
+# commits those removals with the bump: .claude/settings.json among them when
+# the prune unwired a hook there, the file is in HEAD and it had no
+# uncommitted edits (else it says so and leaves the file out). It then lists
+# the kit entries that are new and not linked here, without linking them.
 #
 # Reads the hook's JSON from stdin (cwd) only when CLAUDE_PROJECT_DIR is unset.
 # The project is $CLAUDE_PROJECT_DIR, else the JSON's cwd (needs jq), else the
@@ -35,6 +37,7 @@
 #
 FETCH_TIMEOUT=${KIT_SYNC_FETCH_TIMEOUT:-5}
 KIT=.agents
+SETTINGS=.claude/settings.json
 case $FETCH_TIMEOUT in ''|*[!0-9]*) FETCH_TIMEOUT=5 ;; esac
 [ "$FETCH_TIMEOUT" -gt 0 ] || FETCH_TIMEOUT=5
 
@@ -115,21 +118,33 @@ report_new_unlinked() {
   printf '%s\n' "$new_unlinked" | sed 's/^/  /; s/:/ /'
 }
 
-# Fast-forward the kit, prune, and commit the bump with the links the prune
-# removed, then report. A failed commit unstages the paths this staged.
+# Fast-forward the kit, prune, and commit the bump with the links and settings
+# the prune changed, then report. A failed commit unstages the paths this staged.
 sync_kit() {
-  local entries_before entries_after sha pruned link
+  local entries_before entries_after sha pruned link settings_dirty=0 settings_left_out=0
   local paths=("$KIT")
   entries_before=$(kit_entries)
   git -C "$KIT" merge --ff-only --quiet origin/main >/dev/null 2>&1 || { say "fast-forward failed, kit left as it was"; return; }
   sha=$(git -C "$KIT" rev-parse --short HEAD)
 
+  # A commit by path takes the whole file, so a settings.json with uncommitted
+  # edits is left out of the bump rather than committed with them.
+  git diff --quiet HEAD -- "$SETTINGS" 2>/dev/null || settings_dirty=1
   pruned=$("$KIT/bin/link.sh" --prune 2>&1 | grep -v '^nothing to prune$' || true)
-  # Only a link in HEAD can go in the commit. One that is untracked, or only
+  # Only a path in HEAD can go in the commit. One that is untracked, or only
   # staged as new, is just gone; the index is the user's and stays as it is.
+  # settings.json is printed once per removed hook entry, so a path already
+  # listed is not added again.
   for link in $(printf '%s\n' "$pruned" | awk '$1 == "x" {print $2}'); do
-    git cat-file -e "HEAD:$link" 2>/dev/null && paths+=("$link")
+    git cat-file -e "HEAD:$link" 2>/dev/null || continue
+    if [ "$link" = "$SETTINGS" ] && [ "$settings_dirty" = 1 ]; then
+      settings_left_out=1
+      continue
+    fi
+    case " ${paths[*]} " in *" $link "*) ;; *) paths+=("$link") ;; esac
   done
+  [ "$settings_left_out" = 0 ] ||
+    say "$SETTINGS has uncommitted edits, so its hook removal is not in the bump; commit it with those edits"
 
   if git add -- "${paths[@]}" >/dev/null 2>&1 &&
      git commit --quiet -m "Bump kit to $sha" -- "${paths[@]}" >/dev/null 2>&1; then

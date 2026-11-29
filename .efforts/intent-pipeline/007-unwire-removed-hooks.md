@@ -2,7 +2,7 @@
 
 **Category:** bug
 **Summary:** `link.sh --prune` also removes hook entries whose kit hook no longer exists
-**Status:** ready-for-agent
+**Status:** ready-for-closure
 
 **Current behavior:**
 `link.sh` wires a kit hook by merging its "Wire it up" entry into the
@@ -27,12 +27,12 @@ should commit `.claude/settings.json` along with them when the prune changed it.
 - `sync-kit`: the bump commit's paths include `.claude/settings.json` when the prune changed it and it is in HEAD
 
 **Acceptance criteria:**
-- [ ] In a throwaway project with two kit hooks wired, removing one from the kit and running `--prune` removes only its entry, prints it, and leaves the other entry and every other settings key unchanged
-- [ ] An event left with no entries is removed; a non-kit hook in the same event survives
-- [ ] A second `--prune` changes nothing and says so
-- [ ] `--list` shows the dangling hook entry in the "gone" section
-- [ ] After a sync that removed a wired kit hook, the bump commit carries `.claude/settings.json`, and the tree is clean
-- [ ] `link.sh --help` and `sync-kit --help` describe the change
+- [x] In a throwaway project with two kit hooks wired, removing one from the kit and running `--prune` removes only its entry, prints it, and leaves the other entry and every other settings key unchanged
+- [x] An event left with no entries is removed; a non-kit hook in the same event survives
+- [x] A second `--prune` changes nothing and says so
+- [x] `--list` shows the dangling hook entry in the "gone" section
+- [x] After a sync that removed a wired kit hook, the bump commit carries `.claude/settings.json`, and the tree is clean
+- [x] `link.sh --help` and `sync-kit --help` describe the change
 
 **Out of scope:**
 - Wiring new kit hooks automatically
