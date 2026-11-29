@@ -2,7 +2,7 @@
 
 **Category:** enhancement
 **Summary:** A `to-spec` skill writes the accepted intent into an effort's spec, the baseline a build follows
-**Status:** ready-for-agent
+**Status:** ready-for-closure
 **blocked-by:** [intent-pipeline/001-kit-owns-its-efforts, intent-pipeline/003-intent-aligns-before-a-spec]
 
 **Current behavior:**
@@ -47,3 +47,9 @@ removed from `.research/`.
 **Out of scope:**
 - Changing how `to-slices` reads a spec, or adding validation ladders to slices
 - Slimming `implement`'s per-slice rounds, or a spec-wide `code-review`
+
+## Comments
+
+---
+
+For the Maintainer: `rules/research-is-opt-in.md` lists a slice, the code or the config as where material leaves `.research/`, and omits the spec, which `to-spec` promotes into. `to-spec` follows this slice's criterion; the rule may want the spec added.
