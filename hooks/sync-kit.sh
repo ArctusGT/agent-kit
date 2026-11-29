@@ -20,7 +20,8 @@
 #
 # After a fast-forward it runs link.sh --prune, prints what that removed, and
 # commits those removals with the bump, .claude/settings.json among them when
-# the prune unwired a hook there and the file is in HEAD. It then lists the kit entries that are
+# the prune unwired a hook there, the file is in HEAD and it had no
+# uncommitted edits (else it says so and leaves the file out). It then lists the kit entries that are
 # new and not linked here, without linking them.
 #
 # Reads the hook's JSON from stdin (cwd) only when CLAUDE_PROJECT_DIR is unset.
@@ -36,6 +37,7 @@
 #
 FETCH_TIMEOUT=${KIT_SYNC_FETCH_TIMEOUT:-5}
 KIT=.agents
+SETTINGS=.claude/settings.json
 case $FETCH_TIMEOUT in ''|*[!0-9]*) FETCH_TIMEOUT=5 ;; esac
 [ "$FETCH_TIMEOUT" -gt 0 ] || FETCH_TIMEOUT=5
 
@@ -119,17 +121,21 @@ report_new_unlinked() {
 # Fast-forward the kit, prune, and commit the bump with the links the prune
 # removed, then report. A failed commit unstages the paths this staged.
 sync_kit() {
-  local entries_before entries_after sha pruned link
+  local entries_before entries_after sha pruned link settings_dirty=0
   local paths=("$KIT")
   entries_before=$(kit_entries)
   git -C "$KIT" merge --ff-only --quiet origin/main >/dev/null 2>&1 || { say "fast-forward failed, kit left as it was"; return; }
   sha=$(git -C "$KIT" rev-parse --short HEAD)
 
+  # A commit by path takes the whole file, so settings.json with edits of the
+  # user's own is left out of the bump rather than committed with them.
+  git diff --quiet HEAD -- "$SETTINGS" 2>/dev/null || settings_dirty=1
   pruned=$("$KIT/bin/link.sh" --prune 2>&1 | grep -v '^nothing to prune$' || true)
   # Only a link in HEAD can go in the commit. One that is untracked, or only
   # staged as new, is just gone; the index is the user's and stays as it is.
   for link in $(printf '%s\n' "$pruned" | awk '$1 == "x" {print $2}'); do
     git cat-file -e "HEAD:$link" 2>/dev/null || continue
+    [ "$link" = "$SETTINGS" ] && [ "$settings_dirty" = 1 ] && { say "$SETTINGS has uncommitted edits, left out of the bump"; continue; }
     case " ${paths[*]} " in *" $link "*) ;; *) paths+=("$link") ;; esac
   done
 

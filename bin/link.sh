@@ -143,13 +143,13 @@ dangling_links() {
 }
 
 # The project's hook entries whose command runs a script under the kit's
-# hooks/ that no longer exists, as "<event><TAB><command>", one per line.
+# hooks/ that no longer exists, in the form link.sh wires, as "<event><TAB><command>", one per line.
 dangling_hooks() {
-  local event cmd rest
+  local event cmd rest prefix='"$CLAUDE_PROJECT_DIR"/'"$REL_KIT/hooks/"
   [ -f "$SETTINGS" ] && command -v jq >/dev/null || return 0
   while IFS=$'\t' read -r event cmd; do
-    rest=${cmd#*"/$REL_KIT/hooks/"}
-    [ "$rest" != "$cmd" ] || continue
+    # Only the form hook_entry writes is the kit's; any other path is not ours.
+    case $cmd in "$prefix"*) rest=${cmd#"$prefix"} ;; *) continue ;; esac
     [ -e "$KIT/hooks/${rest%%[\"\' ]*}" ] || printf '%s\t%s\n' "$event" "$cmd"
   done < <(jq -r '.hooks // {} | to_entries[] | .key as $e | .value[]?.hooks[]?
                   | .command // empty | "\($e)\t\(.)"' "$SETTINGS")
