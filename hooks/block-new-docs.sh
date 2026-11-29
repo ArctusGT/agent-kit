@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Claude Code PreToolUse hook for Write. Blocks creating a new slice or a new
-# README.md inside the project, and names the generator that makes one from
-# the kit's template. Editing a file that already exists is never blocked.
+# Claude Code PreToolUse hook for Write. Blocks creating a new slice, a new
+# spec or a new README.md inside the project, and names the generator that
+# makes one from the kit's template. Editing a file that already exists is never blocked.
 #
 # A slice is any .efforts/<effort>/<name>.md, in the project or in the kit's
-# own .efforts/ under it. Paths outside the project are left alone.
+# own .efforts/ under it, except spec.md, which is the effort's spec. Paths outside the project are left alone.
 #
 # Reads the hook's JSON from stdin and changes nothing. Exit 0 lets the write
 # go ahead; exit 2 blocks it and hands stderr back to the Agent.
@@ -51,6 +51,16 @@ generator() {
     echo ".agents/bin/$1"
   fi
 }
+
+if [[ $relative =~ ^\.efforts/[^/]+/spec\.md$ ]]; then
+  echo "Blocked: new specs come from the template. Run $(generator new-spec) <effort>, then edit the file it prints." >&2
+  exit 2
+fi
+
+if [[ $relative =~ ^\.agents/\.efforts/[^/]+/spec\.md$ ]]; then
+  echo "Blocked: new specs about the kit come from the template. From inside .agents, run bin/new-spec <effort>, then edit the file it prints." >&2
+  exit 2
+fi
 
 if [[ $relative =~ ^\.efforts/[^/]+/[^/]+\.md$ ]]; then
   echo "Blocked: new slices come from the template. Run $(generator new-slice) <effort> <slug>, then edit the file it prints." >&2

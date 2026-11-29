@@ -43,7 +43,9 @@ Read the file at the referenced path. The user will normally pass the path or th
 
 ## Creating specs
 
-Specs are created using a skill. Agents defer to the maintainer to invoke a skill to perform said action *NOT* create a spec themselves. Said skill should contain the shape of the spec itself, *NOT* this document.
+One spec per effort, `.efforts/<effort>/spec.md`, written by the `to-spec` skill, which holds the spec's shape. Only the Maintainer invokes it, once `intent` is accepted; Agents do not create a spec themselves. `to-spec` makes the file with `.agents/bin/new-spec <effort>`, from `templates/spec.md`; `new-spec --help` says where to run it from.
+
+The spec is the baseline a build follows. It changes only through a new `intent` run, which rewrites it in place.
 
 ## Creating slices
 
