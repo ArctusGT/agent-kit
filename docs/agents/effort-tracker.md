@@ -43,9 +43,7 @@ Read the file at the referenced path. The user will normally pass the path or th
 
 ## Creating specs
 
-One spec per effort, `.efforts/<effort>/spec.md`, written by the `to-spec` skill, which holds the spec's shape. Only the Maintainer invokes it, once `intent` is accepted; Agents do not create a spec themselves. `to-spec` makes the file with `.agents/bin/new-spec <effort>`, from `templates/spec.md`; `new-spec --help` says where to run it from.
-
-The spec is the baseline a build follows. It changes only through a new `intent` run, which rewrites it in place.
+One spec per effort, `.efforts/<effort>/spec.md`, the baseline a build follows. The `to-spec` skill holds its shape and the rule for changing it. The Maintainer invokes the skill once `intent` is accepted, and the Agent runs it.
 
 ## Creating slices
 
