@@ -5,8 +5,8 @@
 #
 # Writes .efforts/<effort>/spec.md, creating the effort directory if needed,
 # and prints the path relative to the project it chose. The spec's heading is
-# the effort with its hyphens turned to spaces. Refuses where a spec exists:
-# a realignment rewrites it in place.
+# the effort with its hyphens turned to spaces. Refuses where a spec exists,
+# so a realignment edits the file in place rather than regenerating it.
 #
 # Which project: run from at or below the kit's own working tree, the kit is
 # the project and the spec lands in the kit's .efforts/. Run from anywhere
@@ -30,11 +30,11 @@ case "$(pwd -P)/" in
   *) PROJECT=$(dirname "$KIT") ;;
 esac
 
-path=.efforts/$effort/spec.md
-[ ! -e "$PROJECT/$path" ] || { echo "new-spec: $path exists; edit it" >&2; exit 1; }
+relative_spec=.efforts/$effort/spec.md
+[ ! -e "$PROJECT/$relative_spec" ] || { echo "new-spec: $relative_spec exists; edit it" >&2; exit 1; }
 
 title=$(echo "${effort//-/ }" | awk '{print toupper(substr($0,1,1)) substr($0,2)}')
 
 mkdir -p "$PROJECT/.efforts/$effort"
-sed "s/^## Effort Name$/## $title/" "$KIT/templates/spec.md" > "$PROJECT/$path"
-echo "$path"
+sed "s/^## Effort Name$/## $title/" "$KIT/templates/spec.md" > "$PROJECT/$relative_spec"
+echo "$relative_spec"

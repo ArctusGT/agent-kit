@@ -5,8 +5,8 @@
 # never blocked.
 #
 # A slice is any .efforts/<effort>/<name>.md, in the project or in the kit's
-# own .efforts/ under it, except spec.md, which is the effort's spec. Paths
-# outside the project are left alone.
+# own .efforts/ under it. The effort's spec.md is not a slice; it has its own
+# check below. Paths outside the project are left alone.
 #
 # Reads the hook's JSON from stdin and changes nothing. Exit 0 lets the write
 # go ahead; exit 2 blocks it and hands stderr back to the Agent.

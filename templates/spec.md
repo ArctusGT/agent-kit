@@ -18,5 +18,5 @@
 - Wanted if cheap. Marked as such, never a criterion
 
 **Behaviour to build:**
-Describe what the system does once the effort is built, from the user's side.
-Leave the how to the slices.
+Describe what the system does once the effort is built, from the user's side,
+including any interface or decision the intent fixed. Leave the how to the slices.

@@ -43,7 +43,7 @@ Read the file at the referenced path. The user will normally pass the path or th
 
 ## Creating specs
 
-One spec per effort, `.efforts/<effort>/spec.md`, the baseline a build follows. The `to-spec` skill holds its shape and the rule for changing it. The Maintainer invokes the skill once `intent` is accepted, and the Agent runs it.
+One spec per effort, `.efforts/<effort>/spec.md`, the baseline a build follows. The `to-spec` skill holds its shape and the rule for changing it. The Maintainer invokes the skill once `intent` is accepted, and the Agent follows it.
 
 ## Creating slices
 
