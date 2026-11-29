@@ -37,8 +37,8 @@ No slice, README, comment or commit message cites a path under `.research/`.
 The directory is untracked, so a reference to it dangles in every other clone
 and in the history.
 
-**Material leaves only when the Maintainer promotes it**, into a slice, the
-code or the config. A claim being moved is a claim being re-asserted, so check
+**Material leaves only when the Maintainer promotes it**, into a spec, a
+slice, the code or the config. A claim being moved is a claim being re-asserted, so check
 it against the running system on the way out —
 `.agents/docs/standards/documentation-gradient.md`.
 
