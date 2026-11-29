@@ -43,7 +43,7 @@ Read the file at the referenced path. The user will normally pass the path or th
 
 ## Creating specs
 
-Specs are created using a skill. Agents defer to the maintainer to invoke a skill to perform said action *NOT* create a spec themselves. Said skill should contain the shape of the spec itself, *NOT* this document.
+One spec per effort, `.efforts/<effort>/spec.md`. The `to-spec` skill holds its shape, and the template's Baseline statement says how it changes. The Maintainer invokes the skill once `intent` is accepted, and the Agent follows it.
 
 ## Creating slices
 

@@ -2,7 +2,7 @@
 
 **Category:** enhancement
 **Summary:** A `to-spec` skill writes the accepted intent into an effort's spec, the baseline a build follows
-**Status:** ready-for-agent
+**Status:** ready-for-closure
 **blocked-by:** [intent-pipeline/001-kit-owns-its-efforts, intent-pipeline/003-intent-aligns-before-a-spec]
 
 **Current behavior:**
@@ -36,14 +36,20 @@ removed from `.research/`.
 - The effort tracker's "Creating specs" section names `to-spec`
 
 **Acceptance criteria:**
-- [ ] `to-spec` exists, cannot be invoked by the model, and holds the spec's shape
-- [ ] `new-spec <effort>` writes `.efforts/<effort>/spec.md` from the template and prints the path; `--help` answers
-- [ ] `new-slice` numbering ignores `spec.md`
-- [ ] `block-new-docs` blocks a hand-written new `spec.md` and names `new-spec`
-- [ ] The spec template has a section for each item listed under Desired behavior, plus the baseline statement
-- [ ] `to-spec` removes promoted findings from `.research/`
-- [ ] The effort tracker's "Creating specs" section names `to-spec`
+- [x] `to-spec` exists, cannot be invoked by the model, and holds the spec's shape
+- [x] `new-spec <effort>` writes `.efforts/<effort>/spec.md` from the template and prints the path; `--help` answers
+- [x] `new-slice` numbering ignores `spec.md`
+- [x] `block-new-docs` blocks a hand-written new `spec.md` and names `new-spec`
+- [x] The spec template has a section for each item listed under Desired behavior, plus the baseline statement
+- [x] `to-spec` removes promoted findings from `.research/`
+- [x] The effort tracker's "Creating specs" section names `to-spec`
 
 **Out of scope:**
 - Changing how `to-slices` reads a spec, or adding validation ladders to slices
 - Slimming `implement`'s per-slice rounds, or a spec-wide `code-review`
+
+## Comments
+
+---
+
+For the Maintainer: `rules/research-is-opt-in.md` lists a slice, the code or the config as where material leaves `.research/`, and omits the spec, which `to-spec` promotes into. `to-spec` follows this slice's criterion; the rule may want the spec added.
