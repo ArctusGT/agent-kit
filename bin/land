@@ -12,7 +12,8 @@
 # whose .agents was never initialised made no kit commits, so nothing is fetched
 # for it and the commit its .agents points at must already be in the kit.
 #
-# Once every branch has merged it pushes the kit's main, then the project's.
+# Once every branch has merged it pushes the kit's main, where origin lacks
+# any of it, then the project's.
 # It then removes each worktree, which takes the kit branch its .agents was on,
 # and the project branch, and deletes either from origin where one was pushed.
 #
@@ -92,7 +93,12 @@ for b in "$@"; do
 done
 
 # --- push, kit first ---
-git -C "$kit" push -q origin "$kitmain" || die "pushing the kit's $kitmain failed; the project is not pushed"
+# Skipped when origin already holds the kit's main, so a kit behind origin
+# (others pushed meanwhile) does not stop a branch that made no kit commits.
+git -C "$kit" fetch -q origin "$kitmain" || die "fetching the kit's $kitmain failed; nothing is pushed"
+if ! git -C "$kit" merge-base --is-ancestor HEAD FETCH_HEAD; then
+  git -C "$kit" push -q origin "$kitmain" || die "pushing the kit's $kitmain failed; the project is not pushed"
+fi
 git push -q origin "$main" || die "pushing $main failed; the kit's $kitmain is already pushed"
 
 # --- clean up ---
