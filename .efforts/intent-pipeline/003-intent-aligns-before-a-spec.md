@@ -2,7 +2,7 @@
 
 **Category:** enhancement
 **Summary:** `intent` becomes the alignment phase, absorbing `grilling` and replacing `grill-with-docs`
-**Status:** ready-for-human
+**Status:** ready-for-closure
 **blocked-by:** [intent-pipeline/002-prune-dangling-links]
 
 **Current behavior:**
@@ -62,7 +62,7 @@ points at `intent` instead. `domain-modeling` stays a separate skill.
 - [x] `grilling` and `grill-with-docs` no longer exist in the kit
 - [x] `grep -R -E 'grilling|grill-with-docs'` over the kit, excluding `.git` and `.efforts`, finds nothing that names a skill
 - [x] `intent` names `.agents/skills/prototype/SKILL.md` for the escape hatch and offers `to-spec` at the end
-- [ ] **Maintainer:** in a real session, `intent` on a fresh request shows the four-way sort, at least one gap-fill marked as confident, and at least one offered quick check
+- [x] **Maintainer:** in a real session, `intent` on a fresh request shows the four-way sort, at least one gap-fill marked as confident, and at least one offered quick check
 
 **Out of scope:**
 - The `to-spec` skill (intent-pipeline/004)
