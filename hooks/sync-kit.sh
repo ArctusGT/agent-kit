@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Claude Code SessionStart hook. Fetches the kit's origin and, when that is
 # safe, fast-forwards the kit to origin/main. CHANGES THE PROJECT'S GIT
-# HISTORY: after a fast-forward it commits .agents, plus the links in HEAD that
-# link.sh --prune removed and nothing else, as "Bump kit to <short sha>", so the
-# project's tree stays clean. The commit runs the project's own commit hooks
-# and signing, unbounded. It pushes nothing, in either repo. If the commit
+# HISTORY: after a fast-forward it commits .agents, plus the links and the
+# settings.json in HEAD that link.sh --prune changed and nothing else, as "Bump
+# kit to <short sha>", so the project's tree stays clean. The commit runs the
+# project's own commit hooks and signing, unbounded. It pushes nothing, in either repo. If the commit
 # fails it unstages its own paths and says so.
 #
 # It fast-forwards only when all of these hold; otherwise it prints one line,
@@ -19,7 +19,8 @@
 # slow fetch prints one line and stops. It always exits 0.
 #
 # After a fast-forward it runs link.sh --prune, prints what that removed, and
-# commits those removals with the bump. It then lists the kit entries that are
+# commits those removals with the bump, .claude/settings.json among them when
+# the prune unwired a hook there and the file is in HEAD. It then lists the kit entries that are
 # new and not linked here, without linking them.
 #
 # Reads the hook's JSON from stdin (cwd) only when CLAUDE_PROJECT_DIR is unset.
@@ -128,7 +129,8 @@ sync_kit() {
   # Only a link in HEAD can go in the commit. One that is untracked, or only
   # staged as new, is just gone; the index is the user's and stays as it is.
   for link in $(printf '%s\n' "$pruned" | awk '$1 == "x" {print $2}'); do
-    git cat-file -e "HEAD:$link" 2>/dev/null && paths+=("$link")
+    git cat-file -e "HEAD:$link" 2>/dev/null || continue
+    case " ${paths[*]} " in *" $link "*) ;; *) paths+=("$link") ;; esac
   done
 
   if git add -- "${paths[@]}" >/dev/null 2>&1 &&

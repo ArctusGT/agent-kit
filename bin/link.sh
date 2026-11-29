@@ -13,7 +13,11 @@
 #
 # --prune removes the links into the kit whose target the kit no longer has,
 # and prints each. Real files and links pointing elsewhere are left alone.
-# --list shows such a link under "gone".
+# It also removes each hook entry from .claude/settings.json whose command runs
+# a script under the kit's hooks/ that the kit no longer has, and prints each;
+# an event left empty goes too, and so does "hooks" if nothing is left under
+# it. Every other entry and key stays as it was. Needs jq for the hook entries.
+# --list shows such a link or hook entry under "gone".
 #
 # Hooks are not symlinked. Each hook's header carries its "Wire it up" entry,
 # which is merged into the project's .claude/settings.json; an event that
@@ -138,11 +142,50 @@ dangling_links() {
   done
 }
 
+# The project's hook entries whose command runs a script under the kit's
+# hooks/ that no longer exists, as "<event><TAB><command>", one per line.
+dangling_hooks() {
+  local event cmd rest
+  [ -f "$SETTINGS" ] && command -v jq >/dev/null || return 0
+  while IFS=$'\t' read -r event cmd; do
+    rest=${cmd#*"/$REL_KIT/hooks/"}
+    [ "$rest" != "$cmd" ] || continue
+    [ -e "$KIT/hooks/${rest%%[\"\' ]*}" ] || printf '%s\t%s\n' "$event" "$cmd"
+  done < <(jq -r '.hooks // {} | to_entries[] | .key as $e | .value[]?.hooks[]?
+                  | .command // empty | "\($e)\t\(.)"' "$SETTINGS")
+}
+
+# Drop the entries running the given commands (a JSON array). A group left
+# with no hooks goes, then an event left with no groups, then "hooks" itself.
+# Only what held a removed command is touched.
+unwire_commands() {
+  local tmp
+  tmp=$(mktemp)
+  jq --argjson g "$1" '
+    def gone: .command as $c | $g | index($c);
+    def has_gone: (.hooks // []) | any(.[]; gone);
+    .hooks |= with_entries(
+      if (.value | any(.[]; has_gone)) then
+        .value |= map(if has_gone then (.hooks |= map(select(gone | not))) | select(.hooks | length > 0) else . end)
+        | select(.value | length > 0)
+      else . end)
+    | if .hooks == {} then del(.hooks) else . end' "$SETTINGS" > "$tmp"
+  mv "$tmp" "$SETTINGS"
+}
+
 prune() {
-  local link pruned_any=0
+  local link pruned_any=0 hooks event cmd
   for link in $(dangling_links); do
     rm "$link"; echo "  x  $link — removed, its kit entry is gone"; pruned_any=1
   done
+  hooks=$(dangling_hooks)
+  if [ -n "$hooks" ]; then
+    unwire_commands "$(printf '%s\n' "$hooks" | cut -f2- | jq -R . | jq -sc .)"
+    while IFS=$'\t' read -r event cmd; do
+      echo "  x  $SETTINGS — removed $event hook $cmd, its kit script is gone"
+    done <<< "$hooks"
+    pruned_any=1
+  fi
   [ "$pruned_any" = 1 ] || echo "nothing to prune"
 }
 
@@ -166,9 +209,13 @@ case "${1:---list}" in
       printf '  %-34s %s\n' "$n" "$state"
     done
     gone=$(dangling_links)
-    if [ -n "$gone" ]; then
+    gone_hooks=$(dangling_hooks)
+    if [ -n "$gone$gone_hooks" ]; then
       echo "gone:"
       for link in $gone; do printf '  %-34s %s\n' "$link" "dangling, kit entry gone"; done
+      while IFS=$'\t' read -r event cmd; do
+        [ -n "$cmd" ] && printf '  %-34s %s\n' "$SETTINGS" "$event hook $cmd, kit script gone"
+      done <<< "$gone_hooks"
     fi ;;
   --prune) prune ;;
   --all)
