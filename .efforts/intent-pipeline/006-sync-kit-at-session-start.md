@@ -2,7 +2,7 @@
 
 **Category:** enhancement
 **Summary:** A SessionStart hook fast-forwards the kit when that is safe, and otherwise reports how far behind it is
-**Status:** ready-for-human
+**Status:** ready-for-closure
 **blocked-by:** [intent-pipeline/002-prune-dangling-links]
 
 **Current behavior:**
@@ -41,7 +41,7 @@ The hook always exits 0.
 - [x] After a fast-forward that removed a linked skill, the dangling link is pruned, reported, and removed in the bump commit
 - [x] A new, unlinked kit entry is listed, not linked
 - [x] `--help` prints what it does, what it reads, and that it commits
-- [ ] **Maintainer:** after a kit push, a new session in timelab shows the bump commit; report whether that same session already sees the updated skills or only the next one does
+- [x] **Maintainer:** after a kit push, a new session in timelab shows the bump commit; report whether that same session already sees the updated skills or only the next one does. The same session does: it listed the changed `prototype` description, and an already-running session picked it up too
 
 **Out of scope:**
 - Linking new kit entries automatically
