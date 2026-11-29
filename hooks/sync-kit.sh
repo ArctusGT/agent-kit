@@ -131,11 +131,16 @@ sync_kit() {
   # user's own is left out of the bump rather than committed with them.
   git diff --quiet HEAD -- "$SETTINGS" 2>/dev/null || settings_dirty=1
   pruned=$("$KIT/bin/link.sh" --prune 2>&1 | grep -v '^nothing to prune$' || true)
-  # Only a link in HEAD can go in the commit. One that is untracked, or only
+  # Only a path in HEAD can go in the commit. One that is untracked, or only
   # staged as new, is just gone; the index is the user's and stays as it is.
+  # settings.json is printed once per removed hook entry, so a path already
+  # listed is not added again.
   for link in $(printf '%s\n' "$pruned" | awk '$1 == "x" {print $2}'); do
     git cat-file -e "HEAD:$link" 2>/dev/null || continue
-    [ "$link" = "$SETTINGS" ] && [ "$settings_dirty" = 1 ] && { say "$SETTINGS has uncommitted edits, left out of the bump"; continue; }
+    if [ "$link" = "$SETTINGS" ] && [ "$settings_dirty" = 1 ]; then
+      say "$SETTINGS has uncommitted edits, left out of the bump"
+      continue
+    fi
     case " ${paths[*]} " in *" $link "*) ;; *) paths+=("$link") ;; esac
   done
 
