@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Create a blank spec from templates/spec.md for an effort.
+#
+#   .agents/bin/new-spec <effort>
+#
+# Writes .efforts/<effort>/spec.md, creating the effort directory if needed,
+# and prints the path relative to the project it chose. The spec's heading is
+# the effort with its hyphens turned to spaces. Refuses where a spec exists:
+# a realignment rewrites it in place.
+#
+# Which project: run from at or below the kit's own working tree, the kit is
+# the project and the spec lands in the kit's .efforts/. Run from anywhere
+# else, the project is the directory holding the kit.
+set -euo pipefail
+
+usage() {
+  awk 'NR>1 && /^#/ {sub(/^# ?/, ""); print; next} NR>1 {exit}' "$0"
+}
+
+case "${1:-}" in -h|--help) usage; exit 0 ;; esac
+[ $# -eq 1 ] || { usage >&2; exit 1; }
+
+effort=$1
+[[ $effort =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo "new-spec: '$effort' must be lower-case letters, digits and hyphens" >&2; exit 1; }
+
+# Real paths on both sides, so a symlinked checkout still compares equal.
+KIT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)
+case "$(pwd -P)/" in
+  "$KIT"/*) PROJECT=$KIT ;;
+  *) PROJECT=$(dirname "$KIT") ;;
+esac
+
+path=.efforts/$effort/spec.md
+[ ! -e "$PROJECT/$path" ] || { echo "new-spec: $path exists; edit it" >&2; exit 1; }
+
+title=$(echo "${effort//-/ }" | awk '{print toupper(substr($0,1,1)) substr($0,2)}')
+
+mkdir -p "$PROJECT/.efforts/$effort"
+sed "s/^## Effort Name$/## $title/" "$KIT/templates/spec.md" > "$PROJECT/$path"
+echo "$path"
