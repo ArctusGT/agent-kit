@@ -121,7 +121,7 @@ report_new_unlinked() {
 # Fast-forward the kit, prune, and commit the bump with the links and settings
 # the prune changed, then report. A failed commit unstages the paths this staged.
 sync_kit() {
-  local entries_before entries_after sha pruned link settings_dirty=0
+  local entries_before entries_after sha pruned link settings_dirty=0 settings_left_out=0
   local paths=("$KIT")
   entries_before=$(kit_entries)
   git -C "$KIT" merge --ff-only --quiet origin/main >/dev/null 2>&1 || { say "fast-forward failed, kit left as it was"; return; }
@@ -138,11 +138,13 @@ sync_kit() {
   for link in $(printf '%s\n' "$pruned" | awk '$1 == "x" {print $2}'); do
     git cat-file -e "HEAD:$link" 2>/dev/null || continue
     if [ "$link" = "$SETTINGS" ] && [ "$settings_dirty" = 1 ]; then
-      say "$SETTINGS has uncommitted edits, left out of the bump"
+      settings_left_out=1
       continue
     fi
     case " ${paths[*]} " in *" $link "*) ;; *) paths+=("$link") ;; esac
   done
+  [ "$settings_left_out" = 0 ] ||
+    say "$SETTINGS has uncommitted edits, so its hook removal is not in the bump; commit it with those edits"
 
   if git add -- "${paths[@]}" >/dev/null 2>&1 &&
      git commit --quiet -m "Bump kit to $sha" -- "${paths[@]}" >/dev/null 2>&1; then

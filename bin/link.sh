@@ -156,7 +156,7 @@ dangling_hooks() {
     # The script name ends at the first quote or space after the prefix.
     [ -e "$KIT/hooks/${script%%[\"\' ]*}" ] || printf '%s\t%s\n' "$event" "$cmd"
   done < <(jq -r '.hooks // {} | to_entries[] | .key as $e | .value[]?.hooks[]?
-                  | .command // empty | "\($e)\t\(.)"' "$SETTINGS")
+                  | .command // empty | "\($e)\t\(.)"' "$SETTINGS" 2>/dev/null)
 }
 
 # Drop the entries running the given commands (a JSON array). A group left
