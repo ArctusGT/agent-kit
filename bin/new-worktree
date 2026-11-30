@@ -8,7 +8,7 @@
 # Where the project has a .agents submodule, the worktree's copy is cloned from
 # the main checkout's .agents, so a pinned kit commit origin lacks still
 # resolves and nothing is fetched. It is left at the pinned commit on a branch
-# of the same name, its origin set to the main kit's origin. Any other
+# of the same name, with the main checkout's kit as its origin. Any other
 # submodule is initialised as `git submodule update --init` does.
 #
 # Changes: a worktree and a branch in the project, and in its kit where there is one.
@@ -24,18 +24,18 @@ die() { echo "new-worktree: $*" >&2; exit 1; }
 
 [[ $(git rev-parse --git-dir) == "$(git rev-parse --git-common-dir)" ]] ||
   die "run in the project's main checkout, not a worktree"
-top=$(git rev-parse --show-toplevel)
+main_checkout=$(git rev-parse --show-toplevel)
 name=$1
 branch=worktree-$name
-wt=$top/.claude/worktrees/$name
+worktree=$main_checkout/.claude/worktrees/$name
 
-git worktree add -q "$wt" -b "$branch"
-if [[ -e $top/.agents/.git ]]; then
-  # protocol.file.allow: git refuses a local path as a submodule source by default
-  git -C "$wt" -c protocol.file.allow=always -c "submodule..agents.url=$top/.agents" \
+git worktree add -q "$worktree" -b "$branch"
+if [[ -e $main_checkout/.agents/.git ]]; then
+  # submodule..agents.url replaces origin for this command only; protocol.file.allow
+  # because git refuses a local path as a submodule source by default
+  git -C "$worktree" -c protocol.file.allow=always -c "submodule..agents.url=$main_checkout/.agents" \
     submodule update --init -q .agents
-  git -C "$wt/.agents" checkout -q -b "$branch"
-  git -C "$wt/.agents" remote set-url origin "$(git -C "$top/.agents" remote get-url origin)"
+  git -C "$worktree/.agents" checkout -q -b "$branch"
 fi
-git -C "$wt" submodule update --init -q
-echo "$wt"
+git -C "$worktree" submodule update --init -q
+echo "$worktree"
