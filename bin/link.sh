@@ -35,6 +35,12 @@ fi
 KIT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 PROJECT=$(pwd)
 
+if [ "$KIT" = "$PROJECT" ]; then
+  ln -sfn . .agents
+  [ -e CLAUDE.md ] || echo '@AGENTS.md' > CLAUDE.md
+  KIT=$PROJECT/.agents
+fi
+
 case "$KIT" in
   "$PROJECT"/*) REL_KIT=${KIT#"$PROJECT"/} ;;
   *) echo "link.sh: the kit must live inside the project. Run this from the project root." >&2; exit 1 ;;

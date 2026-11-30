@@ -5,3 +5,12 @@
 *.swp
 *~
 .DS_Store
+
+# Made by bin/link.sh run in the kit's own root, where the kit is its own
+# project. Projects take the kit as a submodule at .agents, so none of it may
+# be tracked: each would dangle or double-load there.
+/.agents
+/CLAUDE.md
+/.claude/
+.scratch/
+.research/
