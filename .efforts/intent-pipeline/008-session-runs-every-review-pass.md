@@ -2,7 +2,7 @@
 
 **Category:** bug
 **Summary:** `implement`'s session starts review passes 1–3 as it already starts `code-review`, because the implementing sub-agent cannot wait on sub-agents of its own
-**Status:** ready-for-agent
+**Status:** ready-for-human
 
 **Current behavior:**
 `implement`'s sub-agent section has the implementing sub-agent run passes 1–3,
@@ -35,3 +35,6 @@ every pass, as now.
 **Out of scope:**
 - Changing what a pass checks, or the round caps
 - How a worktree is made (intent-pipeline/009)
+
+**For the Maintainer:**
+- Found in code-review round 1, beyond this slice: `skills/code-review/SKILL.md` step 4 (~L46–62) has its runner start the Standards and Spec reviewers in parallel sub-agents and wait for them. Under `implement` the runner is itself a sub-agent and cannot wait on its own sub-agents, so this is the same defect one level down. Possible fixes: the runner runs both axes inline, or the session starts the two axes as separate sub-agents.
