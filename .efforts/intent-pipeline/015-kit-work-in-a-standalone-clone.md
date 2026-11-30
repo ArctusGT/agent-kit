@@ -2,7 +2,7 @@
 
 **Category:** enhancement
 **Summary:** Kit slices are raised, implemented and landed in a standalone clone of the kit, so a kit change is one repo's commit, and projects only take it in through `sync-kit`
-**Status:** ready-for-human
+**Status:** ready-for-closure
 
 **Current behavior:**
 Kit slices are worked inside a project's `.agents` submodule. Each one spans
@@ -48,7 +48,7 @@ The kit's tracker docs say kit slices are worked in the standalone clone.
 - [x] In a throwaway repo with no kit submodule, `land` merges a worktree's branch into main, pushes main, and removes the worktree and branch
 - [x] `land` in a project with a kit submodule behaves as before (009's proof still passes)
 - [x] `implement` and the tracker docs say kit slices are worked in the standalone clone, and the pointer commit applies only where a kit submodule exists
-- [ ] **Maintainer:** a session opened in `~/Work/agent-kit` lists the kit's skills and follows its AGENTS.md
+- [x] **Maintainer:** a session opened in `~/Work/agent-kit` lists the kit's skills and follows its AGENTS.md
 
 **Out of scope:**
 - Making the clone at `~/Work/agent-kit`; the Maintainer clones it
