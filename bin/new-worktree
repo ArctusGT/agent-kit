@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Make a slice's worktree, with the kit seeded from the main checkout's own kit.
+#
+#   .agents/bin/new-worktree <effort>/<NNN-slug>
+#
+# Run in the project's main checkout. Adds .claude/worktrees/<effort>/<NNN-slug>
+# on a new branch worktree-<effort>/<NNN-slug> and prints its absolute path.
+# Where the project has a .agents submodule, the worktree's copy is cloned from
+# the main checkout's .agents, so a pinned kit commit origin lacks still
+# resolves and nothing is fetched. It is left at the pinned commit on a branch
+# of the same name, its origin set to the main kit's origin. Any other
+# submodule is initialised as `git submodule update --init` does.
+#
+# Changes: a worktree and a branch in the project, and in its kit where there is one.
+set -euo pipefail
+
+usage() {
+  awk 'NR>1 && /^#/ {sub(/^# ?/, ""); print; next} NR>1 {exit}' "$0"
+}
+case "${1:-}" in -h | --help) usage; exit 0 ;; '') usage >&2; exit 2 ;; esac
+[[ $# -eq 1 ]] || { usage >&2; exit 2; }
+
+die() { echo "new-worktree: $*" >&2; exit 1; }
+
+[[ $(git rev-parse --git-dir) == "$(git rev-parse --git-common-dir)" ]] ||
+  die "run in the project's main checkout, not a worktree"
+top=$(git rev-parse --show-toplevel)
+name=$1
+branch=worktree-$name
+wt=$top/.claude/worktrees/$name
+
+git worktree add -q "$wt" -b "$branch"
+if git -C "$top" ls-files --error-unmatch .agents >/dev/null 2>&1 && [[ -e $top/.agents/.git ]]; then
+  # file.allow: git refuses a local path as a submodule source by default
+  git -C "$wt" -c protocol.file.allow=always -c "submodule..agents.url=$top/.agents" \
+    submodule update --init -q .agents
+  git -C "$wt/.agents" checkout -q -b "$branch"
+  git -C "$wt/.agents" remote set-url origin "$(git -C "$top/.agents" remote get-url origin)"
+fi
+git -C "$wt" submodule update --init -q
+echo "$wt"
