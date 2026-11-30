@@ -16,7 +16,7 @@ When the Maintainer says to implement a `ready-for-agent` slice:
 
 1. Make the worktree named after the slice, `<effort>/<NNN-slug>`, by running the project's WorktreeCreate hook with the name (it reads `{"name": "<effort>/<NNN-slug>"}` on stdin), or else, from the main checkout, `.agents/bin/new-worktree <effort>/<NNN-slug>`, which, where the project has a kit submodule, seeds the worktree's kit from the main checkout's kit and leaves it on the slice's branch, and start a sub-agent that runs the sub-agent section of this skill, giving it the worktree's absolute path.
 2. When the sub-agent reports the work committed, start the passes, as `Passes` says: 1–3, then `code-review`, one at a time, each in a new sub-agent that reads the pass's skill file and follows it on the slice's commits. For `code-review`, note the model it runs on (the `model` you pass, else the harness's default sub-agent model). The implementing sub-agent starts none of them, because it cannot wait on a sub-agent of its own. Never run a review yourself. Record every pass's findings in the ledger (see `Passes`).
-3. After each pass, if the report has findings, send them to the implementing sub-agent with SendMessage, which resumes it with its context, and wait for its report that the fixes are committed. Then start the next pass. After `code-review`, run the next round or end the rounds, as `Rounds` says.
+3. After each pass, if the report has findings, send them to the implementing sub-agent with SendMessage, which resumes it with its context, and wait for its report that the fixes are committed. After pass 3, whose sub-agent leaves its edits uncommitted, tell the implementing sub-agent to commit them, as `Passes` says. Then start the next pass. After `code-review`, run the next round or end the rounds, as `Rounds` says.
 4. When the rounds end, tell the implementing sub-agent to set the Status, naming the model noted in step 2, and wait for its report that it is committed.
 5. Land the slice's branch, as `Landing` says.
 6. Report to the Maintainer: what was committed and landed, each round's findings, and what waits on the Maintainer. Closing waits on the Maintainer's word.
@@ -32,7 +32,7 @@ Implement the work described in the spec or slice, then report back. The session
 2. **Prove it.** Get proof for every change you made. See `Proof`.
 3. **Commit once per acceptance criterion.** Do the work for every criterion. A criterion marked `**Maintainer:**` (`docs/agents/SLICE-TEMPLATE.md`) is checked by the Maintainer, not you: leave it unticked, whatever its wording. When a criterion is confirmed, tick it in the slice and commit the tick with the work that met it, with a message written as `.agents/skills/commit-messages/SKILL.md` says. Run the full test suite before the last commit.
 4. **Report.** Tell the session what was committed and proven, and stop, with no Status set.
-5. **Fix what the session sends.** The session runs passes 1–3 and `code-review` and sends each one's findings: fix them, as `Review` says, commit, and report again.
+5. **Fix what the session sends.** The session runs passes 1–3 and `code-review` and sends each one's findings: fix them, as `Review` says, commit, and report again. For pass 3, read and commit its uncommitted edits, as `Passes` says.
 6. **Set the Status** when the session says the rounds have ended, as `Landing` says, and report that it is committed.
 
 Where you cannot continue alone, hand the question to the session in your report and stop until it answers. See `Ask the Maintainer`.
