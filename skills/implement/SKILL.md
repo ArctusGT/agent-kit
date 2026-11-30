@@ -15,7 +15,7 @@ Implement with a sub-agent -> Review passes, each in a new sub-agent -> Repeat i
 When the Maintainer says to implement a `ready-for-agent` slice:
 
 1. Make the worktree named after the slice, `<effort>/<NNN-slug>`, by running the project's WorktreeCreate hook with the name (it reads `{"name": "<effort>/<NNN-slug>"}` on stdin), or else, from the main checkout, `.agents/bin/new-worktree <effort>/<NNN-slug>`, which, where the project has a kit submodule, seeds the worktree's kit from the main checkout's kit and leaves it on the slice's branch, and start a sub-agent that runs the sub-agent section of this skill, giving it the worktree's absolute path.
-2. When the implementing sub-agent reports the work committed, start the passes, as `Passes` says: 1–3, then `code-review`, one at a time, each in a new sub-agent that reads the pass's skill file and follows it on the slice's commits. For `code-review`, note the model that sub-agent runs on (the `model` you pass, else the harness's default sub-agent model). Never run a review yourself. Record every pass's findings in the ledger (see `Passes`).
+2. When the implementing sub-agent reports the work committed, start the passes, as `Passes` says. Run 1–3, then `code-review`, one at a time, each in a new sub-agent that reads the pass's skill file and follows it on the slice's commits. For `code-review`, note the model that sub-agent runs on (the `model` you pass, else the harness's default sub-agent model). Never run a review yourself. Record every pass's findings in the ledger (see `Passes`).
 3. After each pass, if the report has findings, send them to the implementing sub-agent with SendMessage. SendMessage resumes that sub-agent with its context. Wait for its report that the fixes are committed. If pass 3 left uncommitted edits, tell the implementing sub-agent to commit them, as `Passes` says. Then start the next pass, or, after `code-review`, run the next round or end the rounds, as `Rounds` says.
 4. When the rounds end, tell the implementing sub-agent to set the Status, naming the model noted in step 2, and wait for its report that it is committed.
 5. Land the slice's branch, as `Landing` says.
@@ -47,7 +47,7 @@ Each pass reads the code the previous pass's fixes left, so the session runs the
 
 1. `.agents/skills/structural-review/SKILL.md`: does the code's shape match the domain?
 2. `.agents/skills/method-review/SKILL.md`: is each method as clear as it could be?
-3. `.agents/skills/hierarchical-documentation/SKILL.md`: names and comments. It edits in place, and the pass's sub-agent leaves the edits uncommitted. The session sends the commit-message notes from the pass's report with the request to commit. The implementing sub-agent reads the edits and commits them using those notes.
+3. `.agents/skills/hierarchical-documentation/SKILL.md`: names and comments. It edits in place, and the pass's sub-agent leaves the edits uncommitted. The session sends the commit-message notes from the pass's report with the request to commit. The implementing sub-agent reads the edits and commits them using those notes. The ledger records pass 3's edits, and the notes go with the commit request rather than as findings.
 4. `.agents/skills/code-review/SKILL.md`: the spec, the repo's standards, and stale READMEs.
 
 The session keeps a ledger of the findings in its `.scratch/<session-id>/`: id, pass, round, outcome, and usage where a report gives it. It records what the reports say, never a guess.
