@@ -14,7 +14,7 @@ Implement with a sub-agent -> Review passes, each in a new sub-agent -> Repeat i
 
 When the Maintainer says to implement a `ready-for-agent` slice:
 
-1. Make the worktree named after the slice, `<effort>/<NNN-slug>`, by running the project's WorktreeCreate hook with the name (it reads `{"name": "<effort>/<NNN-slug>"}` on stdin), or else, from the main checkout, `git worktree add .claude/worktrees/<effort>/<NNN-slug> -b worktree-<effort>/<NNN-slug>` and `git submodule update --init` in it, and start a sub-agent that runs the sub-agent section of this skill, giving it the worktree's absolute path.
+1. Make the worktree named after the slice, `<effort>/<NNN-slug>`, by running the project's WorktreeCreate hook with the name (it reads `{"name": "<effort>/<NNN-slug>"}` on stdin), or else, from the main checkout, `.agents/bin/new-worktree <effort>/<NNN-slug>`, which seeds the worktree's kit from the main checkout's kit and leaves it on the slice's branch, and start a sub-agent that runs the sub-agent section of this skill, giving it the worktree's absolute path.
 2. When the sub-agent reports passes 1–3 done, start a new sub-agent that reads `.agents/skills/code-review/SKILL.md` and follows it on the slice's commits, noting the model it runs on (the `model` you pass, else the harness's default sub-agent model), and wait for its report. Never run a review yourself. Record every pass's findings in the ledger (see `Passes`).
 3. If the report has findings, send them to the implementing sub-agent with SendMessage, which resumes it with its context. Wait for its report that the fixes are committed, then run the next round or end the rounds, as `Rounds` says.
 4. When the rounds end, tell the implementing sub-agent to set the Status, naming the model noted in step 2, and wait for its report that it is committed.
@@ -28,7 +28,7 @@ When the implementing sub-agent hands up a question, put it to the Maintainer as
 
 Implement the work described in the spec or slice, then put it through review passes 1–3 before reporting back.
 
-1. **Implement.** Work in the worktree named after the slice (`<effort>/<NNN-slug>`, branch `worktree-<effort>/<NNN-slug>`), so the worktree and the slice name each other. Where possible, follow `.agents/skills/tdd/SKILL.md`, at pre-agreed seams. Run typechecking and single test files regularly.
+1. **Implement.** Work in the worktree named after the slice (`<effort>/<NNN-slug>`, branch `worktree-<effort>/<NNN-slug>`), so the worktree and the slice name each other. After each commit in the worktree's `.agents`, commit the pointer in the worktree (`git add .agents`, then `git commit -- .agents`): `land` refuses a worktree with an uncommitted pointer, and both trees must be clean when the session lands. Where possible, follow `.agents/skills/tdd/SKILL.md`, at pre-agreed seams. Run typechecking and single test files regularly.
 2. **Prove it.** Get proof for every change you made. See `Proof`.
 3. **Commit once per acceptance criterion.** Do the work for every criterion. A criterion marked `**Maintainer:**` (`docs/agents/SLICE-TEMPLATE.md`) is checked by the Maintainer, not you: leave it unticked, whatever its wording. When a criterion is confirmed, tick it in the slice and commit the tick with the work that met it, with a message written as `.agents/skills/commit-messages/SKILL.md` says. Run the full test suite before the last commit.
 4. **Run passes 1–3**, as `Passes` says, fixing each pass's findings, as `Review` says, before starting the next.

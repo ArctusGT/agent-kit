@@ -2,7 +2,7 @@
 
 **Category:** bug
 **Summary:** Making a slice's worktree works when the kit's pinned commit is not on origin yet, leaves the kit on the slice's branch, and the implementing sub-agent commits the kit pointer
-**Status:** ready-for-agent
+**Status:** ready-for-closure
 
 **Current behavior:**
 `implement` makes a slice's worktree with the project's WorktreeCreate hook
@@ -33,11 +33,11 @@ smallest form that does this is preferred: skill text, or a kit script beside
 - A kit script, if one is chosen, answering `--help` (scripts-shape rule)
 
 **Acceptance criteria:**
-- [ ] In a throwaway project whose kit `main` has a commit that origin lacks and the project pins, following the step makes the worktree with no fetch from origin
-- [ ] The worktree's kit is at the pinned commit, on `worktree-<effort>/<NNN-slug>`
-- [ ] After a kit commit and its pointer commit in that worktree, `land` lands it
-- [ ] The sub-agent section states the pointer commit
-- [ ] A project with no kit submodule is made as before
+- [x] In a throwaway project whose kit `main` has a commit that origin lacks and the project pins, following the step makes the worktree with no fetch from origin
+- [x] The worktree's kit is at the pinned commit, on `worktree-<effort>/<NNN-slug>`
+- [x] After a kit commit and its pointer commit in that worktree, `land` lands it
+- [x] The sub-agent section states the pointer commit
+- [x] A project with no kit submodule is made as before
 
 **Out of scope:**
 - Changing `land`
