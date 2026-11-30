@@ -26,7 +26,7 @@ every pass, as now.
 - `implement`'s "The session handing a slice off" and "The sub-agent working a slice" sections, and its `Passes` section
 
 **Acceptance criteria:**
-- [ ] The session section starts passes 1–3 and `code-review`, one at a time, each in a new sub-agent, and relays each pass's findings to the implementing sub-agent
+- [x] The session section starts passes 1–3 (`implement` step 2 starts them, step 3 relays findings) and `code-review`, one at a time, each in a new sub-agent, and relays each pass's findings to the implementing sub-agent
 - [ ] The sub-agent section implements, proves, commits, and fixes what the session sends; it starts no sub-agent
 - [ ] Who commits pass 3's in-place edits is stated, and it is the implementing sub-agent
 - [ ] Nothing in the kit still tells an implementing sub-agent to run a pass itself
