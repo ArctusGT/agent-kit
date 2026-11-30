@@ -30,8 +30,8 @@ branch=worktree-$name
 wt=$top/.claude/worktrees/$name
 
 git worktree add -q "$wt" -b "$branch"
-if git -C "$top" ls-files --error-unmatch .agents >/dev/null 2>&1 && [[ -e $top/.agents/.git ]]; then
-  # file.allow: git refuses a local path as a submodule source by default
+if [[ -e $top/.agents/.git ]]; then
+  # protocol.file.allow: git refuses a local path as a submodule source by default
   git -C "$wt" -c protocol.file.allow=always -c "submodule..agents.url=$top/.agents" \
     submodule update --init -q .agents
   git -C "$wt/.agents" checkout -q -b "$branch"
