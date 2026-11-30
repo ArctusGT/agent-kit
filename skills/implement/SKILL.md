@@ -26,13 +26,13 @@ When the implementing sub-agent hands up a question, put it to the Maintainer as
 
 ## The sub-agent working a slice
 
-Implement the work described in the spec or slice, then put it through review passes 1–3 before reporting back.
+Implement the work described in the spec or slice, then report back. The session runs every review pass and sends the findings. Start no sub-agent: the session starts every pass, because a sub-agent's own sub-agents cannot be waited on.
 
 1. **Implement.** Work in the worktree named after the slice (`<effort>/<NNN-slug>`, branch `worktree-<effort>/<NNN-slug>`), so the worktree and the slice name each other. Where the project has a kit submodule, after each commit in the worktree's `.agents`, commit the pointer in the worktree (`git add .agents`, then `git commit -- .agents`): `land` refuses a worktree with an uncommitted pointer, and both trees must be clean when the session lands. Kit slices are worked in the standalone clone of the kit, which has no submodule and no pointer. Where possible, follow `.agents/skills/tdd/SKILL.md`, at pre-agreed seams. Run typechecking and single test files regularly.
 2. **Prove it.** Get proof for every change you made. See `Proof`.
 3. **Commit once per acceptance criterion.** Do the work for every criterion. A criterion marked `**Maintainer:**` (`docs/agents/SLICE-TEMPLATE.md`) is checked by the Maintainer, not you: leave it unticked, whatever its wording. When a criterion is confirmed, tick it in the slice and commit the tick with the work that met it, with a message written as `.agents/skills/commit-messages/SKILL.md` says. Run the full test suite before the last commit.
-4. **Run passes 1–3**, as `Passes` says, fixing each pass's findings, as `Review` says, before starting the next.
-5. **Stop before `code-review`.** Report to the session what was committed and each pass's findings, and stop, with no Status set. The session runs `code-review` and sends its findings: fix them, commit, and report again.
+4. **Report.** Tell the session what was committed and proven, and stop, with no Status set.
+5. **Fix what the session sends.** The session runs passes 1–3 and `code-review` and sends each one's findings: fix them, as `Review` says, commit, and report again.
 6. **Set the Status** when the session says the rounds have ended, as `Landing` says, and report that it is committed.
 
 Where you cannot continue alone, hand the question to the session in your report and stop until it answers. See `Ask the Maintainer`.

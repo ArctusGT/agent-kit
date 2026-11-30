@@ -27,8 +27,8 @@ every pass, as now.
 
 **Acceptance criteria:**
 - [x] The session section starts passes 1–3 (`implement` step 2 starts them, step 3 relays findings) and `code-review`, one at a time, each in a new sub-agent, and relays each pass's findings to the implementing sub-agent
-- [ ] The sub-agent section implements, proves, commits, and fixes what the session sends; it starts no sub-agent
-- [ ] Who commits pass 3's in-place edits is stated, and it is the implementing sub-agent
+- [x] The sub-agent section implements, proves, commits, and fixes what the session sends; it starts no sub-agent (`implement` sub-agent steps 4-5 and its intro)
+- [ ] Who commits pass 3's in-place edits is stated, and it is the implementing sub-agent (`implement` `Passes`, item 3)
 - [ ] Nothing in the kit still tells an implementing sub-agent to run a pass itself
 - [ ] **Maintainer:** on the next `implement` run, the implementing sub-agent sends no "still waiting on a pass" report
 
