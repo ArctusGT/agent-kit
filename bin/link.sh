@@ -41,9 +41,7 @@ KIT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 PROJECT=$(pwd)
 
 SELF=0
-SELF=0
 if [ "$KIT" = "$PROJECT" ]; then
-  SELF=1
   SELF=1
   ln -sfn . .agents
   [ -e CLAUDE.md ] || echo '@AGENTS.md' > CLAUDE.md
@@ -134,13 +132,9 @@ link_one() {
   local pair src dst dir depth prefix
   # the kit is its own checkout, so sync-kit has no kit to sync
   [ "$SELF" = 1 ] && [ "$1" = sync-kit ] && return
-  # the kit is its own checkout, so sync-kit has no kit to sync
-  [ "$SELF" = 1 ] && [ "$1" = sync-kit ] && return
   [ -f "$KIT/hooks/$1.sh" ] && { wire_hook "$1"; return; }
   pair=$(locate "$1") || { echo "  ?  $1 — not in the kit"; return; }
   src=${pair%%|*}; dst=${pair##*|}
-  # in the kit's own root the target is the source itself
-  [ "$SELF" = 1 ] && [ "$src" = "$dst" ] && return
   # in the kit's own root the target is the source itself
   [ "$SELF" = 1 ] && [ "$src" = "$dst" ] && return
   dir=$(dirname "$dst")
