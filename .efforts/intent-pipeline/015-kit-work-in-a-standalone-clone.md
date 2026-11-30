@@ -43,11 +43,11 @@ The kit's tracker docs say kit slices are worked in the standalone clone.
 - `docs/agents/effort-tracker.md`, where it says where kit work is tracked
 
 **Acceptance criteria:**
-- [ ] In a clone of the kit, `git status` is clean after the links are made, and `.agents/bin/new-slice --help` runs from the clone's root
-- [ ] In a clone of the kit, `.agents/bin/new-worktree <effort>/<NNN-slug>` makes a worktree on `worktree-<effort>/<NNN-slug>` with no submodule step
-- [ ] In a throwaway repo with no kit submodule, `land` merges a worktree's branch into main, pushes main, and removes the worktree and branch
-- [ ] `land` in a project with a kit submodule behaves as before (009's proof still passes)
-- [ ] `implement` and the tracker docs say kit slices are worked in the standalone clone, and the pointer commit applies only where a kit submodule exists
+- [x] In a clone of the kit, `git status` is clean after the links are made, and `.agents/bin/new-slice --help` runs from the clone's root
+- [x] In a clone of the kit, `.agents/bin/new-worktree <effort>/<NNN-slug>` makes a worktree on `worktree-<effort>/<NNN-slug>` with no submodule step
+- [x] In a throwaway repo with no kit submodule, `land` merges a worktree's branch into main, pushes main, and removes the worktree and branch
+- [x] `land` in a project with a kit submodule behaves as before (009's proof still passes)
+- [x] `implement` and the tracker docs say kit slices are worked in the standalone clone, and the pointer commit applies only where a kit submodule exists
 - [ ] **Maintainer:** a session opened in `~/Work/agent-kit` lists the kit's skills and follows its AGENTS.md
 
 **Out of scope:**
