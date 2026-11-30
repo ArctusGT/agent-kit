@@ -43,12 +43,12 @@ Fix what each finding names, and nothing more. A finding that reaches past the s
 
 ### Passes
 
-Each pass reads the code the previous pass's fixes left, so they run in this order and never in parallel, each in a new sub-agent on this slice's commits, which reads the pass's skill file and follows it:
+Each pass reads the code the previous pass's fixes left, so the session runs them in this order and never in parallel, each in a new sub-agent on this slice's commits, which reads the pass's skill file and follows it:
 
 1. `.agents/skills/structural-review/SKILL.md`: does the code's shape match the domain?
 2. `.agents/skills/method-review/SKILL.md`: is each method as clear as it could be?
-3. `.agents/skills/hierarchical-documentation/SKILL.md`: names and comments. It edits in place; read its changes before committing them, and use its commit-message notes.
-4. `.agents/skills/code-review/SKILL.md`: the spec, the repo's standards, and stale READMEs. The session starts this one, never the implementing sub-agent.
+3. `.agents/skills/hierarchical-documentation/SKILL.md`: names and comments. It edits in place, and its sub-agent leaves the edits uncommitted: the implementing sub-agent reads them and commits them, using the pass's commit-message notes.
+4. `.agents/skills/code-review/SKILL.md`: the spec, the repo's standards, and stale READMEs. The session starts every pass, never the implementing sub-agent.
 
 The session keeps a ledger of the findings in its `.scratch/<session-id>/`: id, pass, round, outcome, and usage where a report gives it. It records what the reports say, never a guess.
 
