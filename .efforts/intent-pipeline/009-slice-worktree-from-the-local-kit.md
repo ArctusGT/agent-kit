@@ -2,7 +2,7 @@
 
 **Category:** bug
 **Summary:** Making a slice's worktree works when the kit's pinned commit is not on origin yet, leaves the kit on the slice's branch, and the implementing sub-agent commits the kit pointer
-**Status:** ready-for-agent
+**Status:** ready-for-closure
 
 **Current behavior:**
 `implement` makes a slice's worktree with the project's WorktreeCreate hook
