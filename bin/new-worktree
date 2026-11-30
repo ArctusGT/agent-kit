@@ -6,10 +6,12 @@
 # Run in the project's main checkout. Adds .claude/worktrees/<effort>/<NNN-slug>
 # on a new branch worktree-<effort>/<NNN-slug> and prints its absolute path.
 # Where the project has a .agents submodule, the worktree's copy is cloned from
-# the main checkout's .agents, so a pinned kit commit origin lacks still
-# resolves and nothing is fetched. It is left at the pinned commit on a branch
-# of the same name, with the main checkout's kit as its origin. Any other
-# submodule is initialised as `git submodule update --init` does.
+# the main checkout's .agents when that is initialised, so a pinned kit commit
+# origin lacks still resolves and nothing is fetched, and the main checkout's
+# kit is its origin. Otherwise it comes from the kit's remote, as `git
+# submodule update --init` does, and that is its origin. Either way it is left
+# at the pinned commit on a branch of the same name. Any other submodule is
+# initialised the same way.
 #
 # In the kit's own repo, which has no kit submodule, it is a plain worktree,
 # then given the gitignored .agents symlink to . so the kit's .agents/...

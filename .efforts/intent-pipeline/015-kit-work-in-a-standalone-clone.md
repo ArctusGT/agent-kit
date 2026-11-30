@@ -2,7 +2,7 @@
 
 **Category:** enhancement
 **Summary:** Kit slices are raised, implemented and landed in a standalone clone of the kit, so a kit change is one repo's commit, and projects only take it in through `sync-kit`
-**Status:** ready-for-agent
+**Status:** ready-for-human
 
 **Current behavior:**
 Kit slices are worked inside a project's `.agents` submodule. Each one spans
