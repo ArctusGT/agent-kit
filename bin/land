@@ -13,8 +13,8 @@
 # whose .agents was never initialised made no kit commits, so nothing is fetched
 # for it and the commit its .agents points at must already be in the kit.
 #
-# Once every branch has merged it pushes the kit's main, where origin lacks
-# any of it, then the project's.
+# Once every branch has merged it pushes the kit's main (where there is a kit),
+# where origin lacks any of it, then the project's.
 # It then removes each worktree, which takes the kit branch its .agents was on,
 # and the project branch, and deletes either from origin where one was pushed.
 #
@@ -39,12 +39,16 @@ main=$(git symbolic-ref --short HEAD) || die "the project is on no branch"
 haskit=false
 [[ $(git ls-files -s .agents | cut -c1-6) == 160000 ]] && haskit=true
 kitmain=
-$haskit && { kitmain=$(git -C "$kit" symbolic-ref --short HEAD) || die ".agents is on no branch"; }
+if $haskit; then
+  kitmain=$(git -C "$kit" symbolic-ref --short HEAD) || die ".agents is on no branch"
+fi
 # $1 the checkout, $2 untracked-files mode: a worktree's untracked files are
 # lost with it, the main checkout's are not touched by a merge
 dirty() { git -C "$1" status --porcelain --untracked-files="$2" --ignore-submodules=none; }
 [[ -z $(dirty "$top" no) ]] || die "the main checkout has uncommitted changes"
-! $haskit || [[ -z $(dirty "$kit" no) ]] || die ".agents in the main checkout has uncommitted changes"
+if $haskit; then
+  [[ -z $(dirty "$kit" no) ]] || die ".agents in the main checkout has uncommitted changes"
+fi
 
 # --- checks: nothing is changed until every branch passes ---
 declare -A wt kitbranch kitsha
