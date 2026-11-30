@@ -12,7 +12,7 @@
 # submodule is initialised as `git submodule update --init` does.
 #
 # In the kit's own repo, which has no kit submodule, it is a plain worktree,
-# then linked by its own bin/link.sh --all so it loads the kit's rules and skills.
+# then given the gitignored .agents symlink to . so the kit's .agents/... paths resolve.
 #
 # Changes: a worktree and a branch in the project, and in its kit where there is one.
 set -euo pipefail
@@ -34,14 +34,14 @@ worktree=$main_checkout/.claude/worktrees/$name
 
 git worktree add -q "$worktree" -b "$branch"
 # a submodule is a gitlink in the index; the kit's own .agents is a symlink to .
-if [[ $(git -C "$main_checkout" ls-files -s .agents | cut -c1-6) == 160000 ]]; then
+if [[ $(git -C "$main_checkout" ls-files -s .agents | cut -c1-6) != 160000 ]]; then
+  [[ ! -x $worktree/bin/link.sh ]] || ln -s . "$worktree/.agents"
+elif [[ -e $main_checkout/.agents/.git ]]; then
   # submodule..agents.url replaces origin for this command only; protocol.file.allow
   # because git refuses a local path as a submodule source by default
   git -C "$worktree" -c protocol.file.allow=always -c "submodule..agents.url=$main_checkout/.agents" \
     submodule update --init -q .agents
   git -C "$worktree/.agents" checkout -q -b "$branch"
-elif [[ -x $worktree/bin/link.sh ]]; then
-  (cd "$worktree" && bin/link.sh --all >/dev/null)
 fi
 git -C "$worktree" submodule update --init -q
 echo "$worktree"
