@@ -25,6 +25,11 @@
 # already runs the hook's command is left alone. Wiring a hook needs jq.
 # --all wires every hook along with the rest. Wiring sweep-scratch also lists
 # .scratch/ and .research/ in the project's .gitignore, once.
+#
+# Run from the kit's own root, the kit is its own project: it makes the
+# `.agents` symlink to `.`, so every `.agents/...` path resolves there, and a
+# CLAUDE.md importing AGENTS.md, then links as above, except that sync-kit is
+# not wired and the docs, already there, are skipped. All of it is gitignored.
 set -euo pipefail
 
 if [ "${1:-}" = "--help" ]; then
@@ -34,6 +39,14 @@ fi
 
 KIT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 PROJECT=$(pwd)
+
+SELF=0
+if [ "$KIT" = "$PROJECT" ]; then
+  SELF=1
+  ln -sfn . .agents
+  [ -e CLAUDE.md ] || echo '@AGENTS.md' > CLAUDE.md
+  KIT=$PROJECT/.agents
+fi
 
 case "$KIT" in
   "$PROJECT"/*) REL_KIT=${KIT#"$PROJECT"/} ;;
@@ -117,9 +130,13 @@ wire_hook() {
 
 link_one() {
   local pair src dst dir depth prefix
+  # the kit is its own checkout, so sync-kit has no kit to sync
+  [ "$SELF" = 1 ] && [ "$1" = sync-kit ] && return
   [ -f "$KIT/hooks/$1.sh" ] && { wire_hook "$1"; return; }
   pair=$(locate "$1") || { echo "  ?  $1 — not in the kit"; return; }
   src=${pair%%|*}; dst=${pair##*|}
+  # in the kit's own root the target is the source itself
+  [ "$SELF" = 1 ] && [ "$src" = "$dst" ] && return
   dir=$(dirname "$dst")
   mkdir -p "$dir"
   if [ -e "$dst" ] && [ ! -L "$dst" ]; then

@@ -6,12 +6,19 @@
 # Run in the project's main checkout. Adds .claude/worktrees/<effort>/<NNN-slug>
 # on a new branch worktree-<effort>/<NNN-slug> and prints its absolute path.
 # Where the project has a .agents submodule, the worktree's copy is cloned from
-# the main checkout's .agents, so a pinned kit commit origin lacks still
-# resolves and nothing is fetched. It is left at the pinned commit on a branch
-# of the same name, with the main checkout's kit as its origin. Any other
-# submodule is initialised as `git submodule update --init` does.
+# the main checkout's .agents when that is initialised, so a pinned kit commit
+# origin lacks still resolves and nothing is fetched, and the main checkout's
+# kit is its origin. Otherwise it comes from the kit's remote, as `git
+# submodule update --init` does, and that is its origin. Either way it is left
+# at the pinned commit on a branch of the same name. Any other submodule is
+# initialised the same way.
 #
-# Changes: a worktree and a branch in the project, and in its kit where there is one.
+# In the kit's own repo, which has no kit submodule, it is a plain worktree,
+# then given the gitignored .agents symlink to . so the kit's .agents/...
+# paths resolve.
+#
+# Changes: a worktree and a branch in the project, and in its kit where there
+# is one.
 set -euo pipefail
 
 usage() {
@@ -30,12 +37,17 @@ branch=worktree-$name
 worktree=$main_checkout/.claude/worktrees/$name
 
 git worktree add -q "$worktree" -b "$branch"
-if [[ -e $main_checkout/.agents/.git ]]; then
+# a kit submodule is a gitlink in the index; the kit's own .agents is a symlink to .
+haskit=false
+[[ $(git -C "$main_checkout" ls-files -s .agents | cut -c1-6) == 160000 ]] && haskit=true
+if $haskit && [[ -e $main_checkout/.agents/.git ]]; then
   # submodule..agents.url replaces origin for this command only; protocol.file.allow
   # because git refuses a local path as a submodule source by default
   git -C "$worktree" -c protocol.file.allow=always -c "submodule..agents.url=$main_checkout/.agents" \
     submodule update --init -q .agents
-  git -C "$worktree/.agents" checkout -q -b "$branch"
+elif [[ $(readlink "$main_checkout/.agents") == . ]]; then
+  ln -s . "$worktree/.agents"
 fi
 git -C "$worktree" submodule update --init -q
+if $haskit; then git -C "$worktree/.agents" checkout -q -b "$branch"; fi
 echo "$worktree"

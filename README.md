@@ -121,6 +121,25 @@ Edits made in `.agents/` are edits to this repository.
 The last line records the new kit commit in the project. Other projects pick it
 up by pulling, above.
 
+## Working on the kit in its own clone
+
+Kit changes are worked in a standalone clone, so none touches a project.
+
+    git clone <origin> ~/Work/agent-kit
+    cd ~/Work/agent-kit
+    bin/link.sh --all
+
+Run in the kit's own root, `link.sh` treats the kit as its own project: it
+makes the gitignored `.agents` symlink to `.` (so the `.agents/...` paths in the
+skills resolve), a `CLAUDE.md` importing `AGENTS.md`, and the `.claude/` links
+and hooks. Sessions opened there load the kit's own rules and skills.
+`.agents/bin/new-worktree` and `.agents/bin/land` work as in any repo with no
+kit submodule. Projects take the change in through `sync-kit`.
+
+None of those files is tracked, because a project holds the kit at `.agents`,
+where a tracked symlink to `.` would loop `find -L` and a tracked `CLAUDE.md`
+or `.claude/` would dangle or load twice.
+
 ## Shared or project-specific
 
 A **symlink** under `.claude/` points into the kit and is shared. A **real
