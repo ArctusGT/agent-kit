@@ -24,8 +24,8 @@ nothing re-checks.
 ## The order
 
 1. **Who the document is for.** One or two sentences.
-2. **The exact commands, end to end**, from logging in to reading the result.
-   Nothing between them the reader does not type.
+2. **The exact commands, end to end**, from logging in to reading the result,
+   each block walked as a step (below).
 3. **The explainers**, below the commands, and only for what the commands did
    not make obvious.
 
@@ -33,12 +33,34 @@ nothing re-checks.
 knows the subject and the reader does not, so an explainer placed above the
 thing it explains is read by nobody.
 
+## Each block is a step
+
+The reader runs a README one block at a time, having just run the last one. A
+block that stands as a step of its own gets its own `###` heading, named for
+what it does: `### Check as agent`, `### Check the launcher`. Around each
+block, in this order:
+
+1. **Before:** what the reader does next, in a sentence.
+2. **The block.**
+3. **After:** what the block did, and what its output proves.
+4. **Then:** what comes next, and why it comes now. "Next, check the
+   launcher, because the converge installs it but never runs it."
+
+**Never pack every line's meaning above the block.** The meaning of a result is
+needed when the result is on screen, and nobody holds a paragraph across the
+commands it describes.
+
+The sentence after a block is the step's result, not an explainer: it says
+what this run showed. Why the system is built that way still goes below all
+the commands.
+
 ## What to leave out
 
 **If an agent holding this file, or a search, answers it easily, leave it out.**
 
-A gloss on a command runs two words to one short sentence, and only where the
-command is not self-evident. Anything longer is an explainer and belongs below.
+A gloss on a single command runs two words to one short sentence, and only
+where the command is not self-evident. The sentences framing a step are not
+glosses; anything longer than them is an explainer and belongs below.
 
 A README never needs to be the whole story. It needs enough to make sense,
 enough for an agent to close the gaps, and a line telling the reader to ask when
