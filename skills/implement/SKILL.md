@@ -21,7 +21,7 @@ When the Maintainer says to implement a `ready-for-agent` slice:
 5. Land the slice's branch, as `Landing` says.
 6. Report to the Maintainer: what was committed and landed, each round's findings, and what waits on the Maintainer. Closing waits on the Maintainer's word.
 7. Name any other `ready-for-agent` slices the Maintainer could have implemented next: beside this one where they touch different files, after it where they touch the same ones.
-8. After landing the last slice of an effort, review the effort as a whole, as `The spec-wide review` says.
+8. After each landing, if no raised slice in the effort is `ready-for-agent` and the effort has a `spec.md`, review the effort as a whole, as `The spec-wide review` says.
 
 When the implementing sub-agent hands up a question, put it to the Maintainer as `Ask the Maintainer` says, and send the answer back with SendMessage.
 
@@ -72,7 +72,7 @@ A round is one `code-review` run; passes 1–3 run once, before round 1. Round 1
 
 ## The spec-wide review
 
-An effort's last slice has landed when no slice in its directory is `ready-for-agent`. If `.efforts/<effort>/spec.md` exists, the session then starts one new sub-agent that reads `.agents/skills/code-review/SKILL.md` and follows it for the effort, `<effort>`. An effort without a `spec.md` has no spec-wide review, and the session starts none. It reviews the effort's whole range against `spec.md`, found as `code-review` says.
+A raised slice is one committed on main, so the check reads the effort's directory there (`git ls-tree --name-only main .efforts/<effort>/`, then each slice's Status from `git show main:<path>`); an uncommitted draft, the review's own included, does not count. The effort's last slice has landed when no raised slice is `ready-for-agent`. If `.efforts/<effort>/spec.md` exists on main, the session then starts one new sub-agent that reads `.agents/skills/code-review/SKILL.md` and follows it for the effort, `<effort>`, noting the model that sub-agent runs on as step 2 does for `code-review`. An effort without a `spec.md` has no spec-wide review, and the session starts none. It reviews the effort's whole range against `spec.md`, found as `code-review` says.
 
 Findings are never fixed in place: no raised slice covers them. The sub-agent drafts each finding as a slice in the effort with `.agents/bin/new-slice`, left uncommitted for the Maintainer to raise, as the tracker's Drafting says. The session reports the review's report and the drafted slices to the Maintainer.
 
