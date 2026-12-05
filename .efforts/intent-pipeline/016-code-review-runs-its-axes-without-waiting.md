@@ -35,7 +35,7 @@ directly by the session, outside `implement`, it behaves as now.
 **Acceptance criteria:**
 - [x] `code-review` says only the session starts the axis sub-agents, and a sub-agent following it starts none
 - [x] `implement`'s round and spec-wide review have the session start both axes and aggregate them, noting each axis sub-agent's model
-- [ ] Nothing in the kit still tells a sub-agent to start or wait on reviewers (grep across skills, docs, rules and READMEs)
+- [x] Nothing in the kit still tells a sub-agent to start or wait on reviewers (grep across skills, docs, rules and READMEs)
 - [ ] The dry run of the spec-wide review, repeated in a throwaway clone with a retroactive spec, returns a Spec report naming every objective, unwanted and out-of-scope item, and leaves drafts in the effort's `spec-review` worktree; a second run reuses that worktree
 
 **Out of scope:**
