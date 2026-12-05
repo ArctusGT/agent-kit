@@ -50,6 +50,9 @@ The field also says who ticks. `test` and `tooling` are the Agent's to tick.
 Maintainer reports it met, then ticks it on that report. The Agent reads who
 ticks from the field, never from the criterion's wording.
 
+Raised slices may still open a criterion with `**Maintainer:**`. That mark
+is read as `(validated by: maintainer)`.
+
 Until a proposal's tooling exists, the criterion falls to the first rung that
 fits without it, and names the proposal slice:
 `(validated by: <rung>, until <effort>/<NNN> lands)`, for any rung.
