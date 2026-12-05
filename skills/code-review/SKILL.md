@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating slice/spec asked for?). Runs both reviews in parallel sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
+description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) or an effort (`.efforts/<effort>/`, from its first landing) along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating slice/spec asked for?). Runs both reviews in parallel sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
 ---
 
 Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
@@ -16,7 +16,7 @@ The effort tracker should have been provided to you.
 
 ### 1. Pin the fixed point
 
-Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.). If they didn't specify one, ask for it.
+Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.). If they named an effort, the fixed point is the one `Reviewing an effort` finds below. If they specified neither, ask for it.
 
 Capture the diff command once: `git diff <fixed-point>...HEAD` (three-dot, so the comparison is against the merge-base). Also note the list of commits via `git log <fixed-point>..HEAD --oneline`.
 
@@ -28,14 +28,23 @@ Before going further, confirm the fixed point resolves (`git rev-parse <fixed-po
 2. It exits 1: a pointer is not in the kit even after the fetch. Note it for the final report in step 5 and go on with the project's diff alone.
 3. It prints both: capture the kit's range beside the project's own, `git -C .agents diff $kit_old...$kit_new`, with commits from `git -C .agents log $kit_old..$kit_new --oneline`.
 
+**Reviewing an effort.** Given an effort, the fixed point is the parent a slice of the effort first landed on, so two runs find the same range. `land` merges each slice's branch into main, naming `worktree-<effort>/` in the merge's message. Run anywhere in the project, as it reads `main`:
+
+```sh
+git log main --first-parent --merges --topo-order --reverse --format='%P' -F --grep="worktree-<effort>/" | awk 'NR==1{print $1}'
+```
+
+It prints the first parent of the effort's oldest such merge, which is the commit before the effort's first slice landed. It prints nothing where no slice of the effort has landed; stop there, as there is no range. The range runs from that commit to `main`, not `HEAD`, so a run from a worktree finds the same range: read `git diff <fixed-point>...main` and `git log <fixed-point>..main` in place of the `HEAD` forms above, and the kit's comes from `kit-range <fixed-point> main`.
+
 ### 2. Identify the spec source
 
 Look for the originating spec, in this order:
 
-1. Slice references in the commit messages (`storage/003`, `findings/039`, etc.), fetched via the workflow in `docs/agents/effort-tracker.md`.
-2. A path the user passed as an argument.
-3. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name or feature.
-4. If nothing is found, ask the user where the spec is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
+1. Given an effort (`<effort>`, or its `.efforts/<effort>/` directory), `.efforts/<effort>/spec.md`, ahead of every other source.
+2. Slice references in the commit messages (`storage/003`, `findings/039`, etc.), fetched via the workflow in `docs/agents/effort-tracker.md`.
+3. A path the user passed as an argument.
+4. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name or feature.
+5. If nothing is found, ask the user where the spec is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
 
 ### 3. Identify the standards sources
 
@@ -57,6 +66,8 @@ Code structure, method clarity, naming and comments are out of scope here. The s
 - The path or fetched contents of the spec.
 - The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding. Under 400 words."
 
+Given an effort, add to the brief: "The spec is `spec.md`, and the diff is everything on main since the effort's first slice landed, which can include other work; judge only against `spec.md`. Report each objective as met or not met, with evidence from the diff or a command you ran; each unwanted as respected or not; and each out-of-scope item as respected or not. Name every item of those three lists, none left out; those items are exempt from the 400 words, so keep them as short as the items allow, and the rest stays under 400."
+
 If the spec is missing, skip the Spec sub-agent and note this in the final report.
 
 Each reviewer's report arrives as a separate message, not as the result of the call that started it. Wait until every reviewer you started has reported before step 5; this skill is often run by a sub-agent, and one that hands back early leaves the findings to arrive after its work is returned.
@@ -64,6 +75,8 @@ Each reviewer's report arrives as a separate message, not as the result of the c
 ### 5. Aggregate
 
 Present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
+
+For an effort, draft every finding of both axes as a slice. Work in the worktree `<main checkout>/.claude/worktrees/<effort>/spec-review`, so the main checkout stays clean for the next landing: reuse it where `[ -d <main checkout>/.claude/worktrees/<effort>/spec-review ]` holds, so the new drafts join any still unraised there, and make it, from the main checkout only, with `.agents/bin/new-worktree <effort>/spec-review` where it is absent. The name is deliberately not a slice's, as the worktree holds drafts, not one slice's work. Run `.agents/bin/new-slice <effort> <slug>` in it for each finding. The worktree and its uncommitted drafts are left for the Maintainer to read and raise; none is committed, and no finding is fixed in place.
 
 End with a one-line summary: total findings per axis, and the worst finding _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
 

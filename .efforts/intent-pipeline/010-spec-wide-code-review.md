@@ -2,7 +2,7 @@
 
 **Category:** enhancement
 **Summary:** Once every slice of a spec has landed, `code-review` runs once over the effort's whole range against `spec.md`
-**Status:** ready-for-agent
+**Status:** ready-for-human
 
 **Current behavior:**
 `code-review` reviews one slice's commits against that slice. A spec's slices
@@ -30,11 +30,11 @@ goes to the Maintainer with the drafted slices.
 - The effort tracker: how the effort's range is found from its slices' commits
 
 **Acceptance criteria:**
-- [ ] `code-review` finds `.efforts/<effort>/spec.md` as the spec when given an effort
-- [ ] `implement` runs the spec-wide review after landing the last slice of an effort with a spec, and not for an effort without one
-- [ ] The effort's range is stated in the skill so that two runs find the same range
-- [ ] The Spec axis reports each objective, unwanted and out-of-scope item of the spec
-- [ ] Each finding becomes a drafted, uncommitted slice in the effort
+- [x] `code-review` finds `.efforts/<effort>/spec.md` as the spec when given an effort
+- [x] `implement` runs the spec-wide review after landing the last slice of an effort with a spec, and not for an effort without one
+- [x] The effort's range is stated in the skill so that two runs find the same range
+- [x] The Spec axis reports each objective, unwanted and out-of-scope item of the spec
+- [x] Each finding becomes a drafted, uncommitted slice in the effort
 - [ ] **Maintainer:** on the next effort with a spec, the review runs after the last landing and its report names each objective
 
 **Out of scope:**
