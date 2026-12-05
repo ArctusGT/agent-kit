@@ -35,6 +35,13 @@ Break the work into **tracer bullet** slices.
 
 </vertical-slice-rules>
 
+Give each acceptance criterion its **validation**: the cheapest rung that settles it, taking the first that fits. A criterion not marked `**Maintainer:**` ends with `(validated by: <rung>)`. The rungs, detailed in `docs/agents/SLICE-TEMPLATE.md`:
+
+1. `test`: a deterministic check, a test or a script whose output settles it.
+2. `tooling`: what the project already runs. Standard tools only, no custom lint rules.
+3. `proposed`: kit tooling that does not exist yet, drafted as its own slice, which never blocks this one. The criterion is written as the rung it falls to, naming that slice, in the fallback form `docs/agents/SLICE-TEMPLATE.md` shows: `(validated by: tooling, until <effort>/<NNN> lands)`, or the `**Maintainer:**` mark with the same "until".
+4. The Maintainer: the `**Maintainer:**` mark is this rung's validation.
+
 Give each slice its **blocking edges**: the other slices that must complete before it can start. A slice with no blockers can start immediately.
 
 **Wide refactors are the exception to vertical slicing.** A **wide refactor** is one mechanical change (rename a column, retype a shared symbol) whose **blast radius** fans across the whole codebase, so a single edit breaks thousands of call sites at once and no vertical slice can land green. Don't force it into a tracer bullet; sequence it as **expand–contract**. First expand: add the new form beside the old so nothing breaks. Then migrate the call sites over in batches sized by blast radius (per package, per directory), each batch its own slice blocked by the expand, keeping CI green batch to batch because the old form still exists. Finally contract: delete the old form once no caller remains, in a slice blocked by every migrate batch. When even the batches can't stay green alone, keep the sequence but let them share an integration branch that all block a final integrate-and-verify slice; green is promised only there.
