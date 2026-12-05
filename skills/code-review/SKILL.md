@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) or an effort (`.efforts/<effort>/`, from its first landing) along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating slice/spec asked for?). Runs both reviews in parallel sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
+description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) or an effort (`.efforts/<effort>/`, from its first landing) along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating slice/spec asked for?). The session runs each axis as its own sub-agent and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
 ---
 
 Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
@@ -8,7 +8,7 @@ Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
 - **Standards**: does the code conform to this repo's documented coding standards?
 - **Spec**: does the code faithfully implement the originating slice / spec?
 
-Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings.
+Each axis runs as its own **sub-agent** so they don't pollute each other's context, then the session aggregates their findings. Only the session the Maintainer talks to starts those sub-agents, because a sub-agent's own sub-agents run in the background and cannot be waited on. A sub-agent following this skill, given one axis, runs that axis alone: it starts no sub-agent, does steps 1–3 for its axis, answers with the axis's brief in step 4, and stops. It does not aggregate or draft slices.
 
 The effort tracker should have been provided to you.
 
@@ -52,7 +52,9 @@ Anything in the repo that documents how code should be written, such as `CODING_
 
 Code structure, method clarity, naming and comments are out of scope here. The structural-review, method-review and hierarchical-documentation skills cover them.
 
-### 4. Spawn both sub-agents in parallel
+### 4. Start the axis sub-agents
+
+The session starts one sub-agent per axis, both at once, and gives each the prompt below. The prompt names the axis and says to start no sub-agent. A sub-agent given an axis answers its brief and nothing else.
 
 **Standards sub-agent prompt** should include:
 
@@ -70,9 +72,11 @@ Given an effort, add to the brief: "The spec is `spec.md`, and the diff is every
 
 If the spec is missing, skip the Spec sub-agent and note this in the final report.
 
-Each reviewer's report arrives as a separate message, not as the result of the call that started it. Wait until every reviewer you started has reported before step 5; this skill is often run by a sub-agent, and one that hands back early leaves the findings to arrive after its work is returned.
+Each axis sub-agent's report arrives as a separate message, not as the result of the call that started it. The session waits until every axis it started has reported before step 5. Where the session runs this skill directly, outside `implement`, it behaves the same.
 
 ### 5. Aggregate
+
+The session aggregates. A sub-agent given an axis skips this step.
 
 Present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
 
