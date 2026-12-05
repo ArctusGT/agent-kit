@@ -2,7 +2,7 @@
 
 **Category:** bug
 **Summary:** `code-review`'s Standards and Spec axes are started by the session the Maintainer talks to, never by a sub-agent, because a sub-agent cannot wait on sub-agents of its own
-**Status:** ready-for-agent
+**Status:** ready-for-closure
 **blocked-by:** []
 
 **Current behavior:**
@@ -36,7 +36,7 @@ directly by the session, outside `implement`, it behaves as now.
 - [x] `code-review` says only the session starts the axis sub-agents, and a sub-agent following it starts none
 - [x] `implement`'s round and spec-wide review have the session start both axes and aggregate them, noting each axis sub-agent's model
 - [x] Nothing in the kit still tells a sub-agent to start or wait on reviewers (grep across skills, docs, rules and READMEs)
-- [ ] The dry run of the spec-wide review, repeated in a throwaway clone with a retroactive spec, returns a Spec report naming every objective, unwanted and out-of-scope item, and leaves drafts in the effort's `spec-review` worktree; a second run reuses that worktree
+- [x] The dry run of the spec-wide review, repeated in a throwaway clone with a retroactive spec, returns a Spec report naming every objective, unwanted and out-of-scope item, and leaves drafts in the effort's `spec-review` worktree; a second run reuses that worktree
 
 **Out of scope:**
 - Changing how many rounds a slice gets (intent-pipeline/011)
