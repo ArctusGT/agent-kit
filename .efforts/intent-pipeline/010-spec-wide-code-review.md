@@ -2,7 +2,7 @@
 
 **Category:** enhancement
 **Summary:** Once every slice of a spec has landed, `code-review` runs once over the effort's whole range against `spec.md`
-**Status:** ready-for-agent
+**Status:** ready-for-human
 
 **Current behavior:**
 `code-review` reviews one slice's commits against that slice. A spec's slices
