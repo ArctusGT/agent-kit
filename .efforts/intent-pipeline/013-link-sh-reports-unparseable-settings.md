@@ -2,7 +2,7 @@
 
 **Category:** bug
 **Summary:** With a `.claude/settings.json` that does not parse, `link.sh` says so in one line instead of printing raw jq errors and wrong hook states
-**Status:** ready-for-agent
+**Status:** ready-for-closure
 
 **Current behavior:**
 Measured with a settings file holding `{bad`:
@@ -26,12 +26,18 @@ missing settings file behaves as now.
 - `link.sh` `--list`, `--prune`, and wiring a hook
 
 **Acceptance criteria:**
-- [ ] With an unparseable settings file, `--list` prints one line about it, no jq error, and shows hook wiring as unknown
-- [ ] `--prune` prunes dangling links, prints one line saying hook entries were skipped, and no jq error
-- [ ] Wiring a hook prints one line, leaves the file byte-for-byte unchanged, and exits non-zero
-- [ ] With a valid settings file, and with none, every command behaves as before
-- [ ] `--help` mentions the unparseable case
+- [x] With an unparseable settings file, `--list` prints one line about it, no jq error, and shows hook wiring as unknown
+- [x] `--prune` prunes dangling links, prints one line saying hook entries were skipped, and no jq error
+- [x] Wiring a hook prints one line, leaves the file byte-for-byte unchanged, and exits non-zero
+- [x] With a valid settings file, and with none, every command behaves as before
+- [x] `--help` mentions the unparseable case
 
 **Out of scope:**
 - Repairing or reformatting the settings file
 - jq being absent
+
+## Comments
+
+Two cases this slice leaves as they were on main, both candidates for a follow-up slice if the Maintainer wants one:
+- A settings file that is valid JSON but not an object (e.g. `false`) still prints a raw jq error per hook on `--list`.
+- A 0-byte settings file is read as valid, and wiring a hook prints `->  .claude/settings.json — <hook>` while leaving the file empty (measured: 0 bytes after wiring `sync-kit`).
