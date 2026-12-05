@@ -32,7 +32,7 @@ The agent needs to know when it's done. Every agent brief must have concrete, te
 
 ### Criteria name their validation
 
-Every criterion ends with `(validated by: <rung>)`, bar the legacy mark below, the cheapest rung that
+Every criterion ends with `(validated by: <rung>)` (bar the legacy mark below), the cheapest rung that
 settles it. Take the first rung that fits:
 
 1. `test`: a deterministic check, a test or a script whose output settles it.
