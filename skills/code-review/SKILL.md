@@ -32,10 +32,11 @@ Before going further, confirm the fixed point resolves (`git rev-parse <fixed-po
 
 Look for the originating spec, in this order:
 
-1. Slice references in the commit messages (`storage/003`, `findings/039`, etc.), fetched via the workflow in `docs/agents/effort-tracker.md`.
-2. A path the user passed as an argument.
-3. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name or feature.
-4. If nothing is found, ask the user where the spec is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
+1. Given an effort (`<effort>`, or its `.efforts/<effort>/` directory), `.efforts/<effort>/spec.md`, ahead of every other source.
+2. Slice references in the commit messages (`storage/003`, `findings/039`, etc.), fetched via the workflow in `docs/agents/effort-tracker.md`.
+3. A path the user passed as an argument.
+4. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name or feature.
+5. If nothing is found, ask the user where the spec is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
 
 ### 3. Identify the standards sources
 
