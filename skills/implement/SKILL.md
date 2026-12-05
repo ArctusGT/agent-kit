@@ -3,7 +3,7 @@ name: implement
 description: "Implement, commit and review a slice or spec. Use when the Maintainer asks for a slice or spec to be implemented."
 ---
 
-A slice is implemented by two kinds of agent: the session the Maintainer talks to, and its sub-agents. The session hands the slice off and checks the work; a sub-agent implements it, and a new sub-agent runs each review pass, and `code-review`'s axes each run in their own. The *sub-agent* that wrote the code never runs `code-review` on it, and the session reads reports, never the diff or a review's working material.
+A slice is implemented by two kinds of agent: the session the Maintainer talks to, and its sub-agents. The session hands the slice off and checks the work; a sub-agent implements it, a new sub-agent runs each review pass, and each of `code-review`'s axes runs in its own sub-agent. The *sub-agent* that wrote the code never runs `code-review` on it, and the session reads reports, never the diff or a review's working material.
 
 ### The workflow
 ```txt
