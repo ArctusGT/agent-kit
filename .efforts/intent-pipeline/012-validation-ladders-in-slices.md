@@ -28,7 +28,7 @@ template's guidance says what each rung is.
 - The blank slice template and its guidance document
 
 **Acceptance criteria:**
-- [ ] `to-slices` describes the four rungs and says to take the first that fits
+- [x] `to-slices` describes the four rungs and says to take the first that fits
 - [ ] The blank slice shows a criterion carrying its validation
 - [ ] The template guidance explains the rungs and that rung 2 means standard tools only
 - [ ] A proposed-tooling rung is drafted as a separate slice and never blocks the slice that named it
