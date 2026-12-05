@@ -2,7 +2,7 @@
 
 **Category:** bug
 **Summary:** `implement`'s session starts review passes 1–3 as it already starts `code-review`, because the implementing sub-agent cannot wait on sub-agents of its own
-**Status:** ready-for-human
+**Status:** ready-for-closure
 
 **Current behavior:**
 `implement`'s sub-agent section has the implementing sub-agent run passes 1–3,
@@ -30,7 +30,7 @@ every pass, as now.
 - [x] The sub-agent section implements, proves, commits, and fixes what the session sends; it starts no sub-agent (`implement` sub-agent steps 4-5 and its intro)
 - [x] Who commits pass 3's in-place edits is stated, and it is the implementing sub-agent (`implement` `Passes`, item 3)
 - [x] Nothing in the kit still tells an implementing sub-agent to run a pass itself (grep across skills, docs, rules and READMEs finds only the session-runs wording)
-- [ ] **Maintainer:** on the next `implement` run, the implementing sub-agent sends no "still waiting on a pass" report
+- [x] **Maintainer:** on the next `implement` run, the implementing sub-agent sends no "still waiting on a pass" report
 
 **Out of scope:**
 - Changing what a pass checks, or the round caps
