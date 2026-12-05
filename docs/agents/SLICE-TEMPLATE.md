@@ -32,8 +32,8 @@ The agent needs to know when it's done. Every agent brief must have concrete, te
 
 ### Criteria name their validation
 
-Every criterion ends with `(validated by: <rung>)` (bar the `**Maintainer:**` mark below), the cheapest rung that
-settles it. Take the first rung that fits:
+Every criterion ends with `(validated by: <rung>)`, the cheapest rung that settles it. Take the first rung that
+fits:
 
 1. `test`: a deterministic check, a test or a script whose output settles it.
 2. `tooling`: what the project already runs, its standard linters, type
