@@ -74,6 +74,8 @@ A round is one `code-review` run; passes 1–3 run once, before round 1. Round 1
 
 An effort's last slice has landed when no slice in its directory is `ready-for-agent`. If `.efforts/<effort>/spec.md` exists, the session then starts one new sub-agent that reads `.agents/skills/code-review/SKILL.md` and follows it for the effort, `<effort>`. An effort without a `spec.md` has no spec-wide review, and the session starts none. It reviews the effort's whole range against `spec.md`, found as `code-review` says.
 
+Findings are never fixed in place: no raised slice covers them. The sub-agent drafts each finding as a slice in the effort with `.agents/bin/new-slice`, left uncommitted for the Maintainer to raise, as the tracker's Drafting says. The session reports the review's report and the drafted slices to the Maintainer.
+
 ## Proof
 
 Proof is evidence you observed yourself in this session: command output, a reproduction, a screenshot. Use the most direct proof the change allows:
