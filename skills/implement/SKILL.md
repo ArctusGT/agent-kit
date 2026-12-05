@@ -3,7 +3,7 @@ name: implement
 description: "Implement, commit and review a slice or spec. Use when the Maintainer asks for a slice or spec to be implemented."
 ---
 
-A slice is implemented by two kinds of agent: the session the Maintainer talks to, and its sub-agents. The session hands the slice off and checks the work; a sub-agent implements it, and a new sub-agent runs each review pass. The *sub-agent* that wrote the code never runs `code-review` on it, and the session reads reports, never the diff or a review's working material.
+A slice is implemented by two kinds of agent: the session the Maintainer talks to, and its sub-agents. The session hands the slice off and checks the work; a sub-agent implements it, a new sub-agent runs each review pass, and each of `code-review`'s axes runs in its own sub-agent. The *sub-agent* that wrote the code never runs `code-review` on it, and the session reads reports, never the diff or a review's working material.
 
 ### The workflow
 ```txt
@@ -15,7 +15,7 @@ Implement with a sub-agent -> Review passes, each in a new sub-agent -> Repeat i
 When the Maintainer says to implement a `ready-for-agent` slice:
 
 1. Make the worktree named after the slice, `<effort>/<NNN-slug>`, by running the project's WorktreeCreate hook with the name (it reads `{"name": "<effort>/<NNN-slug>"}` on stdin), or else, from the main checkout, `.agents/bin/new-worktree <effort>/<NNN-slug>`, which, where the project has a kit submodule, seeds the worktree's kit from the main checkout's kit and leaves it on the slice's branch, and start a sub-agent that runs the sub-agent section of this skill, giving it the worktree's absolute path.
-2. When the implementing sub-agent reports the work committed, start the passes, as `Passes` says. Run 1–3, then `code-review`, one at a time, each in a new sub-agent that reads the pass's skill file and follows it on the slice's commits. For `code-review`, note the model that sub-agent runs on (the `model` you pass, else the harness's default sub-agent model). Never run a review yourself. Record every pass's findings in the ledger (see `Passes`).
+2. When the implementing sub-agent reports the work committed, start the passes, as `Passes` says. Run 1–3, one at a time, each in a new sub-agent that reads the pass's skill file and follows it on the slice's commits. Then run `code-review` yourself: start its Standards and Spec axes at once, each in its own sub-agent that reads the skill file and follows it for that axis only, wait for both reports, and aggregate them as the skill says. A round runs on the slice's commits, never as an effort review, and drafts no slices; drafting belongs to the spec-wide review. Start both axes on the same model (the `model` you pass, else the harness's default sub-agent model) and note it; the Status commit's `Reviewed in <N> rounds, by <model>` line names it. You start the axes and aggregate their reports; never read the diff or review it yourself. Record every pass's findings in the ledger (see `Passes`).
 3. After each pass, if the report has findings, send them to the implementing sub-agent with SendMessage. SendMessage resumes that sub-agent with its context. Wait for its report that the fixes are committed. If pass 3 left uncommitted edits, tell the implementing sub-agent to commit them, as `Passes` says. Then start the next pass, or, after `code-review`, run the next round or end the rounds, as `Rounds` says.
 4. When the rounds end, tell the implementing sub-agent to set the Status, naming the model noted in step 2, and wait for its report that it is committed.
 5. Land the slice's branch, as `Landing` says.
@@ -44,12 +44,12 @@ Fix what each finding names, and nothing more. A finding that reaches past the s
 
 ### Passes
 
-Each pass reads the code the previous pass's fixes left, so the session runs them in this order, never in parallel. Each runs in a new sub-agent on this slice's commits, which reads the pass's skill file and follows it. The implementing sub-agent starts none of them, because a sub-agent's own sub-agents run in the background and cannot be waited on:
+Each pass reads the code the previous pass's fixes left, so the session runs them in this order, never in parallel. Each of 1–3 runs in a new sub-agent on this slice's commits, which reads the pass's skill file and follows it. Pass 4 is run by the session, which starts an axis sub-agent for each of its two axes. The implementing sub-agent starts none, and neither does an axis sub-agent, as `code-review` says:
 
 1. `.agents/skills/structural-review/SKILL.md`: does the code's shape match the domain?
 2. `.agents/skills/method-review/SKILL.md`: is each method as clear as it could be?
 3. `.agents/skills/hierarchical-documentation/SKILL.md`: names and comments. It edits in place, and the pass's sub-agent leaves the edits uncommitted. The session sends the commit-message notes from the pass's report with the request to commit. The implementing sub-agent reads the edits and commits them using those notes. The ledger records pass 3's edits, and the notes go with the commit request rather than as findings.
-4. `.agents/skills/code-review/SKILL.md`: the spec, the repo's standards, and stale READMEs.
+4. `.agents/skills/code-review/SKILL.md`, its axes started by the session: the spec, the repo's standards, and stale READMEs.
 
 The session keeps a ledger of the findings in its `.scratch/<session-id>/`: id, pass, round, outcome, and usage where a report gives it. It records what the reports say, never a guess.
 
@@ -72,9 +72,9 @@ A round is one `code-review` run; passes 1–3 run once, before round 1. Round 1
 
 ## The spec-wide review
 
-A raised slice is one committed on main, so the check reads the effort's directory there (`git ls-tree --name-only main .efforts/<effort>/`, then each slice's Status from `git show main:<path>`); an uncommitted draft, the review's own included, does not count. The review runs at each landing that empties the queue: after it no raised slice in the effort is `ready-for-agent`, and the slice just landed was `ready-for-agent` on main before it landed (read from the landing merge's first parent, `git show <merge>^1:<path>`). A landing that leaves a slice `ready-for-agent` does not run it; a later wave of slices that empties the queue again runs it again, over the whole range. If `.efforts/<effort>/spec.md` exists on main, the session then starts one new sub-agent that reads `.agents/skills/code-review/SKILL.md` and follows it for the effort, `<effort>`, noting the model that sub-agent runs on as step 2 above does for `code-review`. An effort without a `spec.md` has no spec-wide review, and the session starts none. It reviews the effort's whole range against `spec.md`, found as `code-review` says.
+A raised slice is one committed on main, so the check reads the effort's directory there (`git ls-tree --name-only main .efforts/<effort>/`, then each slice's Status from `git show main:<path>`); an uncommitted draft, the review's own included, does not count. The review runs at each landing that empties the queue: after it no raised slice in the effort is `ready-for-agent`, and the slice just landed was `ready-for-agent` on main before it landed (read from the landing merge's first parent, `git show <merge>^1:<path>`). A landing that leaves a slice `ready-for-agent` does not run it; a later wave of slices that empties the queue again runs it again, over the whole range. If `.efforts/<effort>/spec.md` exists on main, the session then runs `.agents/skills/code-review/SKILL.md` for the effort, `<effort>`: it starts the Standards and Spec axes at once, each in its own sub-agent, and aggregates them, on one model, noted as step 2 above does. An effort without a `spec.md` has no spec-wide review, and the session starts none. It reviews the effort's whole range against `spec.md`, found as `code-review` says.
 
-Findings are never fixed in place: no raised slice covers them. The sub-agent drafts them as `code-review` says, in a worktree and never the main checkout, left uncommitted for the Maintainer to read and raise, as the tracker's Drafting says. The session reports the review's report, the worktree and the drafted slices to the Maintainer.
+Findings are never fixed in place: no raised slice covers them. The session drafts them as `code-review` says, in a worktree and never the main checkout, left uncommitted for the Maintainer to read and raise, as the tracker's Drafting says. The session reports the review's report, the worktree and the drafted slices to the Maintainer.
 
 ## Proof
 

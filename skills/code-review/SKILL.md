@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) or an effort (`.efforts/<effort>/`, from its first landing) along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating slice/spec asked for?). Runs both reviews in parallel sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
+description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) or an effort (`.efforts/<effort>/`, from its first landing) along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating slice/spec asked for?). The session runs each axis as its own sub-agent and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
 ---
 
 Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
@@ -8,7 +8,7 @@ Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
 - **Standards**: does the code conform to this repo's documented coding standards?
 - **Spec**: does the code faithfully implement the originating slice / spec?
 
-Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings.
+Each axis runs as its own **sub-agent** so they don't pollute each other's context, then the session aggregates their findings. Only the session the Maintainer talks to starts those sub-agents, because a sub-agent's own sub-agents run in the background and cannot be waited on. A sub-agent following this skill, given one axis, runs that axis alone: it starts no sub-agent, does steps 1–3 for its axis, answers with the axis's brief in step 4, and stops. It does not aggregate or draft slices. A sub-agent given this skill with no axis starts nothing: it reports that the session must start the axes, and stops.
 
 The effort tracker should have been provided to you.
 
@@ -20,7 +20,7 @@ Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main
 
 Capture the diff command once: `git diff <fixed-point>...HEAD` (three-dot, so the comparison is against the merge-base). Also note the list of commits via `git log <fixed-point>..HEAD --oneline`.
 
-Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff is non-empty. A bad ref or empty diff should fail here, not inside two parallel sub-agents.
+Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff is non-empty. A bad ref or empty diff should fail here, not inside the axis sub-agents.
 
 **The kit's range.** Where the work lives in `.agents`, the project's diff is a submodule pointer and nothing of the work. `.agents/bin/kit-range <fixed-point>` prints the pointer at each end, `kit_old kit_new`, fetching the kit once where either is missing:
 
@@ -52,27 +52,33 @@ Anything in the repo that documents how code should be written, such as `CODING_
 
 Code structure, method clarity, naming and comments are out of scope here. The structural-review, method-review and hierarchical-documentation skills cover them.
 
-### 4. Spawn both sub-agents in parallel
+### 4. Start the axis sub-agents
+
+The session starts one sub-agent per axis, both at once, and gives each the prompt for its axis below. The prompt names the axis and says to start no sub-agent. A sub-agent given an axis answers its brief and nothing else.
 
 **Standards sub-agent prompt** should include:
 
 - The full diff command and commit list, and the kit's where there is one (paths in it are relative to `.agents`).
 - The list of standards-source files you found in step 3.
+- "Start no sub-agent; answer only this brief."
 - The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) for every README in or above a directory the diff touches, each claim that no longer holds at `HEAD`: quote the line and what the code does instead. A README one branch wrote goes stale when a branch merged beside it changes the behaviour it describes. Distinguish hard violations from judgement calls. Skip anything tooling enforces. Under 400 words."
 
 **Spec sub-agent prompt** should include:
 
 - The diff command and commit list, and the kit's where there is one.
 - The path or fetched contents of the spec.
+- "Start no sub-agent; answer only this brief."
 - The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding. Under 400 words."
 
 Given an effort, add to the brief: "The spec is `spec.md`, and the diff is everything on main since the effort's first slice landed, which can include other work; judge only against `spec.md`. Report each objective as met or not met, with evidence from the diff or a command you ran; each unwanted as respected or not; and each out-of-scope item as respected or not. Name every item of those three lists, none left out; those items are exempt from the 400 words, so keep them as short as the items allow, and the rest stays under 400."
 
 If the spec is missing, skip the Spec sub-agent and note this in the final report.
 
-Each reviewer's report arrives as a separate message, not as the result of the call that started it. Wait until every reviewer you started has reported before step 5; this skill is often run by a sub-agent, and one that hands back early leaves the findings to arrive after its work is returned.
+Each axis sub-agent's report arrives as a separate message, not as the result of the call that started it. The session waits until every axis it started has reported before step 5. The same wait applies when the session runs this skill directly, outside `implement`.
 
 ### 5. Aggregate
+
+The session aggregates. A sub-agent given an axis skips this step. Drafting happens only for an effort review; the caller decides when one runs.
 
 Present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
 
