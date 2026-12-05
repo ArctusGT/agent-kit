@@ -35,12 +35,12 @@ Break the work into **tracer bullet** slices.
 
 </vertical-slice-rules>
 
-Give each acceptance criterion its **validation**: the cheapest rung that settles it, taking the first that fits. A criterion not marked `**Maintainer:**` ends with `(validated by: <rung>)`. The rungs, detailed in `docs/agents/SLICE-TEMPLATE.md`:
+Give each acceptance criterion its **validation**: the cheapest rung that settles it, taking the first that fits. Each ends with `(validated by: <rung>)`, which also says who ticks it. The rungs, detailed in `docs/agents/SLICE-TEMPLATE.md`:
 
 1. `test`: a deterministic check, a test or a script whose output settles it.
 2. `tooling`: what the project already runs. Standard tools only, no custom lint rules.
-3. `proposed`: kit tooling that does not exist yet, drafted as its own slice, which never blocks this one. The criterion is written as the rung it falls to, naming that slice, in the fallback form `docs/agents/SLICE-TEMPLATE.md` shows: `(validated by: tooling, until <effort>/<NNN> lands)`, or the `**Maintainer:**` mark with the same "until".
-4. The Maintainer: the `**Maintainer:**` mark is this rung's validation.
+3. `proposed`: kit tooling that does not exist yet, drafted as its own slice, which never blocks this one. The criterion is written as the rung it falls to, naming that slice, in the fallback form `docs/agents/SLICE-TEMPLATE.md` shows: `(validated by: tooling, until <effort>/<NNN> lands)`; any rung takes the same "until".
+4. `maintainer`: for what no lower rung can show.
 
 Give each slice its **blocking edges**: the other slices that must complete before it can start. A slice with no blockers can start immediately.
 

@@ -22,7 +22,7 @@ Be specific about edge cases and error conditions.
 - [ ] Specific, testable criterion 1 (validated by: test)
 - [ ] Specific, testable criterion 2 (validated by: tooling)
 - [ ] Specific criterion whose check is kit tooling not built yet, proposed in its own slice (validated by: tooling, until <effort>/<NNN> lands)
-- [ ] **Maintainer:** Specific criterion only the Maintainer can check, such as a live observation
+- [ ] Specific criterion only the Maintainer can check, such as a live observation (validated by: maintainer)
 
 **Out of scope:**
 - Thing that should NOT be changed or addressed in this slice

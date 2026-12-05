@@ -2,7 +2,7 @@
 
 **Category:** enhancement
 **Summary:** a criterion's `(validated by: …)` field gains a `maintainer` value and becomes the one place that says both how it is checked and who ticks it, replacing the `**Maintainer:**` mark
-**Status:** ready-for-agent
+**Status:** ready-for-human
 
 **Current behavior:**
 A criterion carries two signals. The `(validated by: test | tooling)` suffix
@@ -37,11 +37,11 @@ ones close.
 - `docs/agents/effort-tracker.md`: Staying on track, Closing slices
 
 **Acceptance criteria:**
-- [ ] `SLICE-TEMPLATE.md` gives every criterion the one field, with `maintainer` as rung 4, and states who ticks each rung (validated by: test)
-- [ ] The blank slice's Maintainer example reads `(validated by: maintainer)`, and no example carries the mark (validated by: test)
-- [ ] `to-slices`, `implement` and `effort-tracker.md` read who ticks from the field and point to `SLICE-TEMPLATE.md` rather than restating the rule (validated by: test)
-- [ ] The kit says once, in `SLICE-TEMPLATE.md`, that a `**Maintainer:**` mark is read as `(validated by: maintainer)` (validated by: test)
-- [ ] `grep -rn 'Maintainer:\*\*' skills docs templates` finds only that compatibility line; the good-slice example is moved to the field too (validated by: test)
+- [x] `SLICE-TEMPLATE.md` gives every criterion the one field, with `maintainer` as rung 4, and states who ticks each rung (validated by: test)
+- [x] The blank slice's Maintainer example reads `(validated by: maintainer)`, and no example carries the mark (validated by: test)
+- [x] `to-slices`, `implement` and `effort-tracker.md` read who ticks from the field and point to `SLICE-TEMPLATE.md` rather than restating the rule (validated by: test)
+- [x] The kit says once, in `SLICE-TEMPLATE.md`, that a `**Maintainer:**` mark is read as `(validated by: maintainer)` (validated by: test)
+- [x] `grep -rn 'Maintainer:\*\*' skills docs templates` finds only that compatibility line; the good-slice example is moved to the field too (validated by: test)
 - [ ] The next `implement` run on a slice with a `(validated by: maintainer)` criterion leaves it unticked and sets `ready-for-human` (validated by: maintainer)
 
 **Out of scope:**

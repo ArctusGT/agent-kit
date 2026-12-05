@@ -30,21 +30,10 @@ The agent needs to know when it's done. Every agent brief must have concrete, te
 - **Good:** "Running `gh issue list --label needs-triage` returns issues that have been through initial classification"
 - **Bad:** "Triage should work correctly"
 
-### Criteria name who checks them
-
-Whoever drafts the slice marks each criterion only the Maintainer can check,
-such as a converge or a live observation, by starting it with
-`**Maintainer:**`. An unmarked criterion is the Agent's to tick. The Agent
-reads who checks a criterion from the mark, never from its wording, and never
-ticks a marked one until the Maintainer reports it met, then ticks it on that
-report.
-
 ### Criteria name their validation
 
-A criterion not marked `**Maintainer:**` ends with `(validated by: <rung>)`,
-the cheapest rung that settles it. A marked criterion carries no `(validated by)` suffix; while a proposal is
-pending it ends with "until `<effort>/<NNN>` lands", as below. Take the first
-rung that fits:
+Every criterion ends with `(validated by: <rung>)`, the cheapest rung that settles it. Take the first rung that
+fits:
 
 1. `test`: a deterministic check, a test or a script whose output settles it.
 2. `tooling`: what the project already runs, its standard linters, type
@@ -53,14 +42,20 @@ rung that fits:
 3. `proposed`: kit tooling that does not exist yet. The proposal is drafted
    as its own slice, which never blocks this one. Nothing can check the
    criterion yet, so it is never written as this rung (see below).
-4. The Maintainer: the `**Maintainer:**` mark above is this rung's
-   validation, for what no lower rung can show.
+4. `maintainer`: for what no lower rung can show, such as a converge or a
+   live observation.
+
+The field also says who ticks. `test` and `tooling` are the Agent's to tick.
+`maintainer` is the Maintainer's: the Agent never ticks it until the
+Maintainer reports it met, then ticks it on that report. The Agent reads who
+ticks from the field, never from the criterion's wording.
+
+A criterion carrying the `**Maintainer:**` mark is read as
+`(validated by: maintainer)`.
 
 Until a proposal's tooling exists, the criterion falls to the first rung that
 fits without it, and names the proposal slice:
-
-- `(validated by: tooling, until <effort>/<NNN> lands)`
-- the `**Maintainer:**` mark, followed by "until `<effort>/<NNN>` lands"
+`(validated by: <rung>, until <effort>/<NNN> lands)`, for any rung but `proposed`.
 
 ### Explicit scope boundaries
 
@@ -100,11 +95,12 @@ and append "..." to indicate truncation.
 - Any function that reads SKILL.md frontmatter and extracts the description
 
 **Acceptance criteria:**
-- [ ] Descriptions under 1024 chars are unchanged
+- [ ] Descriptions under 1024 chars are unchanged (validated by: test)
 - [ ] Descriptions over 1024 chars are truncated at the last word boundary
-      before 1024 chars
-- [ ] Truncated descriptions end with "..."
+      before 1024 chars (validated by: test)
+- [ ] Truncated descriptions end with "..." (validated by: test)
 - [ ] The total length including "..." does not exceed 1024 chars
+      (validated by: test)
 
 **Out of scope:**
 - Changing the 1024 char limit itself
@@ -140,14 +136,17 @@ checked for matches.
   and match incoming issues against them by concept similarity
 
 **Acceptance criteria:**
-- [ ] Closing a feature as wontfix creates/updates a file in `.out-of-scope/`
-- [ ] The file includes the decision, reasoning, and link to the closed issue
+- [ ] Closing a feature as wontfix creates/updates a file in
+      `.out-of-scope/` (validated by: test)
+- [ ] The file includes the decision, reasoning, and link to the closed
+      issue (validated by: test)
 - [ ] If a matching `.out-of-scope/` file already exists, the new issue is
-      appended to its "Prior requests" list rather than creating a duplicate
+      appended to its "Prior requests" list rather than creating a
+      duplicate (validated by: test)
 - [ ] During triage, existing `.out-of-scope/` files are checked and surfaced
-      when a new issue matches a prior rejection
-- [ ] **Maintainer:** In a real triage session, a request matching a prior
-      rejection is surfaced without being asked for
+      when a new issue matches a prior rejection (validated by: test)
+- [ ] In a real triage session, a request matching a prior rejection is
+      surfaced without being asked for (validated by: maintainer)
 
 **Out of scope:**
 - Automated matching (human confirms the match)
