@@ -66,6 +66,8 @@ Code structure, method clarity, naming and comments are out of scope here. The s
 - The path or fetched contents of the spec.
 - The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding. Under 400 words."
 
+Given an effort, add to the brief: "The spec is `spec.md`, and the diff is the whole effort. Report each objective as met or not met, with evidence from the diff or a command you ran; each unwanted as respected or not; and each out-of-scope item as respected or not. Name every item of those three lists, none left out."
+
 If the spec is missing, skip the Spec sub-agent and note this in the final report.
 
 Each reviewer's report arrives as a separate message, not as the result of the call that started it. Wait until every reviewer you started has reported before step 5; this skill is often run by a sub-agent, and one that hands back early leaves the findings to arrive after its work is returned.
