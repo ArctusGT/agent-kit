@@ -21,6 +21,7 @@ When the Maintainer says to implement a `ready-for-agent` slice:
 5. Land the slice's branch, as `Landing` says.
 6. Report to the Maintainer: what was committed and landed, each round's findings, and what waits on the Maintainer. Closing waits on the Maintainer's word.
 7. Name any other `ready-for-agent` slices the Maintainer could have implemented next: beside this one where they touch different files, after it where they touch the same ones.
+8. After landing the last slice of an effort, review the effort as a whole, as `The spec-wide review` says.
 
 When the implementing sub-agent hands up a question, put it to the Maintainer as `Ask the Maintainer` says, and send the answer back with SendMessage.
 
@@ -68,6 +69,10 @@ A round is one `code-review` run; passes 1–3 run once, before round 1. Round 1
    - Any criterion marked `**Maintainer:**` is unticked: `ready-for-human`, as the tracker's Closing slices says. The rounds have already run; the tracker's Closing slices says who ticks it afterwards, on the Maintainer's report, with no second review.
    - **Every criterion is ticked**: `ready-for-closure`. Closing it waits on the Maintainer's word in the conversation.
 2. **Land.** The session lands the slice's branch with `.agents/bin/land` from the project's main checkout, without asking. A branch at `ready-for-human` lands too, so the Maintainer's check runs on main.
+
+## The spec-wide review
+
+An effort's last slice has landed when no slice in its directory is `ready-for-agent`. If `.efforts/<effort>/spec.md` exists, the session then starts one new sub-agent that reads `.agents/skills/code-review/SKILL.md` and follows it for the effort, `<effort>`. An effort without a `spec.md` has no spec-wide review, and the session starts none. It reviews the effort's whole range against `spec.md`, found as `code-review` says.
 
 ## Proof
 
