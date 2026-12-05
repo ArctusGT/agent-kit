@@ -2,7 +2,7 @@
 
 **Category:** bug
 **Summary:** With a `.claude/settings.json` that does not parse, `link.sh` says so in one line instead of printing raw jq errors and wrong hook states
-**Status:** ready-for-agent
+**Status:** ready-for-closure
 
 **Current behavior:**
 Measured with a settings file holding `{bad`:
