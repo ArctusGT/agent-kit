@@ -46,13 +46,17 @@ check "--prune: one skipped line" "$([[ $(grep -c 'does not parse, hook entries 
 check "--prune: no jq error" "$(! grep -q 'jq:' <<<"$out"; echo $?)"
 
 out=$(run "$bad" sync-kit); rc=$?
-check "wire: one line, no jq error" "$([[ $(wc -l <<<"$out") == 1 && $out != *jq:* && $out == *'does not parse'* ]]; echo $?)"
+check "wire: one line, no jq error" "$([[ $out != *$'\n'* && $out != *jq:* && $out == *'does not parse'* ]]; echo $?)"
 check "wire: exits non-zero" "$([[ $rc != 0 ]]; echo $?)"
 check "wire: file unchanged" "$(cmp -s "$tmp/before" "$bad/.claude/settings.json"; echo $?)"
 
 # valid and missing settings behave as before
 good=$(project '{}' good); none=$(project '' none)
 out=$(run "$good" --list); check "valid: hooks show '-', no parse line" "$([[ $out != *'does not parse'* && $out == *'sync-kit'*' -' ]]; echo $?)"
+for v in null; do
+  lit=$(project "$v" lit-$v); out=$(run "$lit" --list)
+  check "valid JSON $v: no parse line" "$([[ $out != *'does not parse'* && $out != *jq:* ]]; echo $?)"
+done
 out=$(run "$none" --list); check "missing: no parse line" "$([[ $out != *'does not parse'* ]]; echo $?)"
 out=$(run "$none" --prune); check "missing: nothing to prune" "$([[ $out == 'nothing to prune' ]]; echo $?)"
 out=$(run "$good" sync-kit); check "valid: wires" "$([[ $? == 0 && $out == *'->'* ]] && jq -e .hooks "$good/.claude/settings.json" >/dev/null; echo $?)"

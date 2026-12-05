@@ -104,7 +104,7 @@ hook_command() { hook_entry "$KIT/hooks/$1.sh" | jq -r '[.[][].hooks[].command][
 # missing | valid | unparseable, read once. Without jq nothing can be told, so
 # it reads as valid and the callers' own jq checks speak.
 if [ ! -f "$SETTINGS" ]; then SETTINGS_STATE=missing
-elif command -v jq >/dev/null && ! jq -e . "$SETTINGS" >/dev/null 2>&1; then SETTINGS_STATE=unparseable
+elif command -v jq >/dev/null && ! jq empty "$SETTINGS" >/dev/null 2>&1; then SETTINGS_STATE=unparseable
 else SETTINGS_STATE=valid; fi
 
 # The one line about an unparseable file; $1 is what the command did about it.
@@ -112,10 +112,12 @@ unparseable_line() { echo "  !  $SETTINGS — does not parse${1:-}"; }
 
 # wired | unwired | unknown, the last when the settings file cannot be read.
 hook_state() {
-  [ "$SETTINGS_STATE" = unparseable ] && { echo unknown; return; }
-  if [ -f "$SETTINGS" ] &&
-     jq -e --arg c "$(hook_command "$1")" '[.hooks[]?[]?.hooks[]?.command] | index($c)' "$SETTINGS" >/dev/null
-  then echo wired; else echo unwired; fi
+  case $SETTINGS_STATE in
+    unparseable) echo unknown ;;
+    missing) echo unwired ;;
+    *) if jq -e --arg c "$(hook_command "$1")" '[.hooks[]?[]?.hooks[]?.command] | index($c)' "$SETTINGS" >/dev/null
+       then echo wired; else echo unwired; fi ;;
+  esac
 }
 
 # Append each given line to .gitignore unless it is already listed.
