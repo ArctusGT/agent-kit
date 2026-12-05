@@ -28,13 +28,13 @@ Before going further, confirm the fixed point resolves (`git rev-parse <fixed-po
 2. It exits 1: a pointer is not in the kit even after the fetch. Note it for the final report in step 5 and go on with the project's diff alone.
 3. It prints both: capture the kit's range beside the project's own, `git -C .agents diff $kit_old...$kit_new`, with commits from `git -C .agents log $kit_old..$kit_new --oneline`.
 
-**Reviewing an effort.** Given an effort, the fixed point is the parent a slice of the effort first landed on, so two runs find the same range. `land` merges each slice's branch into main, naming `worktree-<effort>/` in the merge's message. Run in the project's main checkout:
+**Reviewing an effort.** Given an effort, the fixed point is the parent a slice of the effort first landed on, so two runs find the same range. `land` merges each slice's branch into main, naming `worktree-<effort>/` in the merge's message. Run anywhere in the project, as it reads `main`:
 
 ```sh
-git log --first-parent --merges --topo-order --reverse --format='%P' -F --grep="worktree-<effort>/" | awk 'NR==1{print $1}'
+git log main --first-parent --merges --topo-order --reverse --format='%P' -F --grep="worktree-<effort>/" | awk 'NR==1{print $1}'
 ```
 
-It prints the first parent of the effort's oldest such merge, which is the commit before the effort's first slice landed. It prints nothing where no slice of the effort has landed; stop there, as there is no range. The range runs from that commit to `HEAD`, and the kit's comes from `kit-range` as above.
+It prints the first parent of the effort's oldest such merge, which is the commit before the effort's first slice landed. It prints nothing where no slice of the effort has landed; stop there, as there is no range. The range runs from that commit to `main`, not `HEAD`, so a run from a worktree finds the same range: read `git diff <fixed-point>...main` and `git log <fixed-point>..main` in place of the `HEAD` forms above, and the kit's comes from `kit-range <fixed-point> main`.
 
 ### 2. Identify the spec source
 
@@ -75,6 +75,8 @@ Each reviewer's report arrives as a separate message, not as the result of the c
 ### 5. Aggregate
 
 Present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
+
+For an effort, draft every finding of both axes as a slice. Make a worktree with `.agents/bin/new-worktree <effort>/spec-review`, so the main checkout stays clean for the next landing, and run `.agents/bin/new-slice <effort> <slug>` in it for each finding. The worktree and its uncommitted drafts are left for the Maintainer to read and raise; none is committed, and no finding is fixed in place.
 
 End with a one-line summary: total findings per axis, and the worst finding _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
 
