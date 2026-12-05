@@ -28,6 +28,14 @@ Before going further, confirm the fixed point resolves (`git rev-parse <fixed-po
 2. It exits 1: a pointer is not in the kit even after the fetch. Note it for the final report in step 5 and go on with the project's diff alone.
 3. It prints both: capture the kit's range beside the project's own, `git -C .agents diff $kit_old...$kit_new`, with commits from `git -C .agents log $kit_old..$kit_new --oneline`.
 
+**Reviewing an effort.** Given an effort, the fixed point is the parent a slice of the effort first landed on, so two runs find the same range. `land` merges each slice's branch into main, naming `worktree-<effort>/` in the merge's message. Run in the project's main checkout:
+
+```sh
+git log --first-parent --merges --reverse --format='%P' --grep="worktree-<effort>/" | awk 'NR==1{print $1}'
+```
+
+It prints the first parent of the effort's oldest such merge, which is the commit before the effort's first slice landed. It prints nothing where no slice of the effort has landed; stop there, as there is no range. The range runs from that commit to `HEAD`, and the kit's comes from `kit-range` as above.
+
 ### 2. Identify the spec source
 
 Look for the originating spec, in this order:
