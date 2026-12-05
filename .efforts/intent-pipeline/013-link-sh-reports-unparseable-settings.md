@@ -35,3 +35,9 @@ missing settings file behaves as now.
 **Out of scope:**
 - Repairing or reformatting the settings file
 - jq being absent
+
+## Comments
+
+Two cases this slice leaves as they were on main, both candidates for a follow-up slice if the Maintainer wants one:
+- A settings file that is valid JSON but not an object (e.g. `false`) still prints a raw jq error per hook on `--list`.
+- A 0-byte settings file is read as valid, and wiring a hook prints `->  .claude/settings.json — <hook>` while leaving the file empty (measured: 0 bytes after wiring `sync-kit`).
