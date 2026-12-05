@@ -32,7 +32,7 @@ The agent needs to know when it's done. Every agent brief must have concrete, te
 
 ### Criteria name their validation
 
-Every criterion ends with `(validated by: <rung>)` (bar the legacy mark below), the cheapest rung that
+Every criterion ends with `(validated by: <rung>)` (bar the `**Maintainer:**` mark below), the cheapest rung that
 settles it. Take the first rung that fits:
 
 1. `test`: a deterministic check, a test or a script whose output settles it.
@@ -50,8 +50,8 @@ The field also says who ticks. `test` and `tooling` are the Agent's to tick.
 Maintainer reports it met, then ticks it on that report. The Agent reads who
 ticks from the field, never from the criterion's wording.
 
-Raised slices may still open a criterion with `**Maintainer:**`. That mark
-is read as `(validated by: maintainer)`.
+Raised slices may still open a criterion with the older `**Maintainer:**`
+mark, which is read as `(validated by: maintainer)`.
 
 Until a proposal's tooling exists, the criterion falls to the first rung that
 fits without it, and names the proposal slice:
@@ -95,11 +95,12 @@ and append "..." to indicate truncation.
 - Any function that reads SKILL.md frontmatter and extracts the description
 
 **Acceptance criteria:**
-- [ ] Descriptions under 1024 chars are unchanged
+- [ ] Descriptions under 1024 chars are unchanged (validated by: test)
 - [ ] Descriptions over 1024 chars are truncated at the last word boundary
-      before 1024 chars
-- [ ] Truncated descriptions end with "..."
+      before 1024 chars (validated by: test)
+- [ ] Truncated descriptions end with "..." (validated by: test)
 - [ ] The total length including "..." does not exceed 1024 chars
+      (validated by: test)
 
 **Out of scope:**
 - Changing the 1024 char limit itself
@@ -135,12 +136,15 @@ checked for matches.
   and match incoming issues against them by concept similarity
 
 **Acceptance criteria:**
-- [ ] Closing a feature as wontfix creates/updates a file in `.out-of-scope/`
-- [ ] The file includes the decision, reasoning, and link to the closed issue
+- [ ] Closing a feature as wontfix creates/updates a file in
+      `.out-of-scope/` (validated by: test)
+- [ ] The file includes the decision, reasoning, and link to the closed
+      issue (validated by: test)
 - [ ] If a matching `.out-of-scope/` file already exists, the new issue is
-      appended to its "Prior requests" list rather than creating a duplicate
+      appended to its "Prior requests" list rather than creating a
+      duplicate (validated by: test)
 - [ ] During triage, existing `.out-of-scope/` files are checked and surfaced
-      when a new issue matches a prior rejection
+      when a new issue matches a prior rejection (validated by: test)
 - [ ] In a real triage session, a request matching a prior rejection is
       surfaced without being asked for (validated by: maintainer)
 

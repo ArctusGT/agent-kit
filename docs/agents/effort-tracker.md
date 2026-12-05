@@ -74,7 +74,7 @@ Said skill should contain the method of drafting the slice itself, but it *MUST*
 ### Staying on track
 
 - The agent may present or maintain a scratchpad of acceptance criteria or specific human tasks it thinks the Maintainer is yet to address during the course of an individual chat. This is ephemeral, discarded at the end of a chat or the beginning of a new chat.
-- Agents tick the acceptance criteria that [SLICE-TEMPLATE.md](SLICE-TEMPLATE.md) gives them, whilst informing the Maintainer.
+- Agents tick the criteria that [SLICE-TEMPLATE.md](SLICE-TEMPLATE.md) makes theirs, whilst informing the Maintainer.
 - Agents may question the Maintainer if it believes acceptance criteria is unfulfilled or accidentally marked "done".
 
 ## Closing slices
