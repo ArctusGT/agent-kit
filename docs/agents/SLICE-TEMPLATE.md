@@ -141,8 +141,8 @@ checked for matches.
       appended to its "Prior requests" list rather than creating a duplicate
 - [ ] During triage, existing `.out-of-scope/` files are checked and surfaced
       when a new issue matches a prior rejection
-- [ ] **Maintainer:** In a real triage session, a request matching a prior
-      rejection is surfaced without being asked for
+- [ ] In a real triage session, a request matching a prior rejection is
+      surfaced without being asked for (validated by: maintainer)
 
 **Out of scope:**
 - Automated matching (human confirms the match)
