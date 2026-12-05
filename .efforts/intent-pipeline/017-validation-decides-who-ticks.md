@@ -2,7 +2,7 @@
 
 **Category:** enhancement
 **Summary:** a criterion's `(validated by: …)` field gains a `maintainer` value and becomes the one place that says both how it is checked and who ticks it, replacing the `**Maintainer:**` mark
-**Status:** ready-for-agent
+**Status:** ready-for-human
 
 **Current behavior:**
 A criterion carries two signals. The `(validated by: test | tooling)` suffix
