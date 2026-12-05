@@ -38,7 +38,7 @@ ones close.
 
 **Acceptance criteria:**
 - [x] `SLICE-TEMPLATE.md` gives every criterion the one field, with `maintainer` as rung 4, and states who ticks each rung (validated by: test)
-- [ ] The blank slice's Maintainer example reads `(validated by: maintainer)`, and no example carries the mark (validated by: test)
+- [x] The blank slice's Maintainer example reads `(validated by: maintainer)`, and no example carries the mark (validated by: test)
 - [ ] `to-slices`, `implement` and `effort-tracker.md` read who ticks from the field and point to `SLICE-TEMPLATE.md` rather than restating the rule (validated by: test)
 - [ ] The kit says once, in `SLICE-TEMPLATE.md`, that a `**Maintainer:**` mark is read as `(validated by: maintainer)` (validated by: test)
 - [ ] `grep -rn 'Maintainer:\*\*' skills docs templates` finds only that compatibility line; the good-slice example is moved to the field too (validated by: test)
