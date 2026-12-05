@@ -49,7 +49,8 @@ settles it. Take the first that fits:
    checker or CI. Standard tools only: a custom lint rule is new tooling,
    not this rung.
 3. `proposed: <name>`: kit tooling that does not exist yet. The proposal is
-   its own slice, and does not block this one.
+   its own slice, and does not block this one. Until the tooling exists,
+   the criterion falls to the next rung.
 4. The Maintainer: the `**Maintainer:**` mark above, for what no lower rung
    can show.
 
