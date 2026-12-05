@@ -36,7 +36,8 @@ cp "$bad/.claude/settings.json" "$tmp/before"
 out=$(run "$bad" --list); rc=$?
 check "--list: one line naming the file" "$([[ $(grep -c 'settings.json — does not parse' <<<"$out") == 1 ]]; echo $?)"
 check "--list: no jq error" "$(! grep -q 'jq:' <<<"$out"; echo $?)"
-check "--list: hooks unknown, not '-'" "$([[ -n $(sed -n '/^hooks:/,$p' <<<"$out" | grep 'unparseable') ]]; echo $?)"
+hooks=$(sed -n '/^hooks:/,/^gone:/p' <<<"$out" | grep -v '^hooks:\|^gone:\|does not parse')
+check "--list: every hook line unknown, none '-'" "$([[ -n $hooks && -z $(grep -v 'unparseable' <<<"$hooks") ]]; echo $?)"
 
 mkdir -p "$bad/.claude/rules"; ln -s ../../.agents/rules/gone.md "$bad/.claude/rules/gone.md"
 out=$(run "$bad" --prune); rc=$?
