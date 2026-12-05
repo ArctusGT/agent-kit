@@ -56,8 +56,8 @@ rung that fits:
 4. The Maintainer: the `**Maintainer:**` mark above is this rung's
    validation, for what no lower rung can show.
 
-Until a proposal's tooling exists, the criterion falls to the next rung that
-fits and names the proposal slice:
+Until a proposal's tooling exists, the criterion falls to the first rung that
+fits without it, and names the proposal slice:
 
 - `(validated by: tooling, until <effort>/<NNN> lands)`
 - the `**Maintainer:**` mark, followed by "until `<effort>/<NNN>` lands"
