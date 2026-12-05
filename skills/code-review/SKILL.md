@@ -8,7 +8,7 @@ Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
 - **Standards**: does the code conform to this repo's documented coding standards?
 - **Spec**: does the code faithfully implement the originating slice / spec?
 
-Each axis runs as its own **sub-agent** so they don't pollute each other's context, then the session aggregates their findings. Only the session the Maintainer talks to starts those sub-agents, because a sub-agent's own sub-agents run in the background and cannot be waited on. A sub-agent following this skill, given one axis, runs that axis alone: it starts no sub-agent, does steps 1–3 for its axis, answers with the axis's brief in step 4, and stops. It does not aggregate or draft slices.
+Each axis runs as its own **sub-agent** so they don't pollute each other's context, then the session aggregates their findings. Only the session the Maintainer talks to starts those sub-agents, because a sub-agent's own sub-agents run in the background and cannot be waited on. A sub-agent following this skill, given one axis, runs that axis alone: it starts no sub-agent, does steps 1–3 for its axis, answers with the axis's brief in step 4, and stops. It does not aggregate or draft slices. A sub-agent given this skill with no axis starts no sub-agent either: it runs both axes itself, one after the other, then aggregates as step 5 says, drafting included where an effort was given.
 
 The effort tracker should have been provided to you.
 
@@ -76,7 +76,7 @@ Each axis sub-agent's report arrives as a separate message, not as the result of
 
 ### 5. Aggregate
 
-The session aggregates. A sub-agent given an axis skips this step.
+The session aggregates. A sub-agent given an axis skips this step. Drafting belongs to an effort review, run once the effort's queue empties; a run on a slice's commits, as `implement` has it, never drafts.
 
 Present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
 
