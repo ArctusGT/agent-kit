@@ -101,8 +101,9 @@ hook_entry() {
 
 hook_command() { hook_entry "$KIT/hooks/$1.sh" | jq -r '[.[][].hooks[].command][0]'; }
 
-# missing | valid | unparseable, read once. Without jq nothing can be told, so
-# it reads as valid and the callers' own jq checks speak.
+# missing | valid | unparseable, read once. `jq empty` rather than `jq -e .`,
+# because -e exits 1 for a valid `false` or `null`. Without jq nothing can be
+# told, so it reads as valid and the callers' own jq checks speak.
 if [ ! -f "$SETTINGS" ]; then SETTINGS_STATE=missing
 elif command -v jq >/dev/null && ! jq empty "$SETTINGS" >/dev/null 2>&1; then SETTINGS_STATE=unparseable
 else SETTINGS_STATE=valid; fi

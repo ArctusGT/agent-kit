@@ -33,14 +33,14 @@ run() { (cd "$1" && shift && ./.agents/bin/link.sh "$@" 2>&1); }
 bad=$(project '{bad' bad)
 cp "$bad/.claude/settings.json" "$tmp/before"
 
-out=$(run "$bad" --list); rc=$?
+out=$(run "$bad" --list)
 check "--list: one line naming the file" "$([[ $(grep -c 'settings.json — does not parse' <<<"$out") == 1 ]]; echo $?)"
 check "--list: no jq error" "$(! grep -q 'jq:' <<<"$out"; echo $?)"
-hooks=$(sed -n '/^hooks:/,/^gone:/p' <<<"$out" | grep -v '^hooks:\|^gone:\|does not parse')
-check "--list: every hook line unknown, none '-'" "$([[ -n $hooks && -z $(grep -v 'unparseable' <<<"$hooks") ]]; echo $?)"
+hook_lines=$(sed -n '/^hooks:/,/^gone:/p' <<<"$out" | grep -v '^hooks:\|^gone:\|does not parse')
+check "--list: every hook line unknown, none '-'" "$([[ -n $hook_lines && -z $(grep -v 'unparseable' <<<"$hook_lines") ]]; echo $?)"
 
 mkdir -p "$bad/.claude/rules"; ln -s ../../.agents/rules/gone.md "$bad/.claude/rules/gone.md"
-out=$(run "$bad" --prune); rc=$?
+out=$(run "$bad" --prune)
 check "--prune: dangling link removed" "$([[ ! -L $bad/.claude/rules/gone.md ]]; echo $?)"
 check "--prune: one skipped line" "$([[ $(grep -c 'does not parse, hook entries skipped' <<<"$out") == 1 ]]; echo $?)"
 check "--prune: no jq error" "$(! grep -q 'jq:' <<<"$out"; echo $?)"
@@ -53,9 +53,9 @@ check "wire: file unchanged" "$(cmp -s "$tmp/before" "$bad/.claude/settings.json
 # valid and missing settings behave as before
 good=$(project '{}' good); none=$(project '' none)
 out=$(run "$good" --list); check "valid: hooks show '-', no parse line" "$([[ $out != *'does not parse'* && $out == *'sync-kit'*' -' ]]; echo $?)"
-for v in null; do
-  lit=$(project "$v" lit-$v); out=$(run "$lit" --list)
-  check "valid JSON $v: no parse line" "$([[ $out != *'does not parse'* && $out != *jq:* ]]; echo $?)"
+for literal in null; do
+  literal_dir=$(project "$literal" literal-$literal); out=$(run "$literal_dir" --list)
+  check "valid JSON $literal: no parse line" "$([[ $out != *'does not parse'* && $out != *jq:* ]]; echo $?)"
 done
 out=$(run "$none" --list); check "missing: no parse line" "$([[ $out != *'does not parse'* ]]; echo $?)"
 out=$(run "$none" --prune); check "missing: nothing to prune" "$([[ $out == 'nothing to prune' ]]; echo $?)"
