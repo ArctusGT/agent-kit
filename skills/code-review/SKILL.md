@@ -54,7 +54,7 @@ Code structure, method clarity, naming and comments are out of scope here. The s
 
 ### 4. Start the axis sub-agents
 
-The session starts one sub-agent per axis, both at once, and gives each the prompt below. The prompt names the axis and says to start no sub-agent. A sub-agent given an axis answers its brief and nothing else.
+The session starts one sub-agent per axis, both at once, and gives each the prompt for its axis below. The prompt names the axis and says to start no sub-agent. A sub-agent given an axis answers its brief and nothing else.
 
 **Standards sub-agent prompt** should include:
 
@@ -74,7 +74,7 @@ Given an effort, add to the brief: "The spec is `spec.md`, and the diff is every
 
 If the spec is missing, skip the Spec sub-agent and note this in the final report.
 
-Each axis sub-agent's report arrives as a separate message, not as the result of the call that started it. The session waits until every axis it started has reported before step 5. Where the session runs this skill directly, outside `implement`, it behaves the same.
+Each axis sub-agent's report arrives as a separate message, not as the result of the call that started it. The session waits until every axis it started has reported before step 5. The same wait applies when the session runs this skill directly, outside `implement`.
 
 ### 5. Aggregate
 
