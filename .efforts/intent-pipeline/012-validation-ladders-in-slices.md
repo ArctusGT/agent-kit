@@ -2,7 +2,7 @@
 
 **Category:** enhancement
 **Summary:** `to-slices` gives every acceptance criterion the cheapest validation that settles it: a test, then existing tooling, then proposed kit tooling, then the Maintainer
-**Status:** ready-for-agent
+**Status:** ready-for-human
 
 **Current behavior:**
 A slice's criteria say what must hold, not how it will be shown to hold. The
