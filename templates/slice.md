@@ -21,7 +21,7 @@ Be specific about edge cases and error conditions.
 **Acceptance criteria:**
 - [ ] Specific, testable criterion 1 (validated by: test)
 - [ ] Specific, testable criterion 2 (validated by: tooling)
-- [ ] Specific criterion needing kit tooling that does not exist yet (validated by: proposed: <name>)
+- [ ] Specific criterion needing kit tooling that does not exist yet (validated by: proposed <name>)
 - [ ] **Maintainer:** Specific criterion only the Maintainer can check, such as a live observation
 
 **Out of scope:**

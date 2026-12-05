@@ -41,18 +41,23 @@ report.
 
 ### Criteria name their validation
 
-Each criterion ends with `(validated by: <rung>)`, the cheapest rung that
-settles it. Take the first that fits:
+A criterion not marked `**Maintainer:**` ends with `(validated by: <rung>)`,
+the cheapest rung that settles it. Take the first that fits:
 
 1. `test`: a deterministic check, a test or a script whose output settles it.
 2. `tooling`: what the project already runs, its standard linters, type
-   checker or CI. Standard tools only: a custom lint rule is new tooling,
-   not this rung.
-3. `proposed: <name>`: kit tooling that does not exist yet. The proposal is
-   its own slice, and does not block this one. Until the tooling exists,
-   the criterion falls to the next rung.
-4. The Maintainer: the `**Maintainer:**` mark above, for what no lower rung
-   can show.
+   checker or CI. Standard tools only, no custom lint rules: a custom lint
+   rule is new tooling, which is rung 3.
+3. `proposed <name>`: kit tooling that does not exist yet. The proposal is
+   drafted as its own slice, which never blocks this one.
+4. The Maintainer: the `**Maintainer:**` mark above is this rung's
+   validation, for what no lower rung can show.
+
+Until a proposal's tooling exists, the criterion is written as the rung it
+falls to, and names the proposal slice: `(validated by: tooling, until
+<effort>/<NNN> lands)`, or the `**Maintainer:**` mark followed by "until
+`<effort>/<NNN>` lands" when the Maintainer is the next rung that fits. It
+is never left unmarked with nothing that can check it.
 
 ### Explicit scope boundaries
 
