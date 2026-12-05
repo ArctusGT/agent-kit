@@ -20,6 +20,11 @@
 # value; jq rewrites the file. Needs jq for the hook entries.
 # --list shows such a link or hook entry under "gone".
 #
+# A .claude/settings.json that exists but does not parse is named in one line
+# and never repaired. --list shows the hooks' wiring as unknown, --prune
+# still prunes the links and skips the hook entries, and wiring a hook
+# leaves the file as it was and exits 1. Needs jq to tell.
+#
 # Hooks are not symlinked. Each hook's header carries its "Wire it up" entry,
 # which is merged into the project's .claude/settings.json; an event that
 # already runs the hook's command is left alone. Wiring a hook needs jq.
@@ -95,6 +100,14 @@ hook_entry() {
 
 hook_command() { hook_entry "$KIT/hooks/$1.sh" | jq -r '[.[][].hooks[].command][0]'; }
 
+# Succeeds when the settings file exists and jq cannot parse it. Without jq
+# nothing can be told, so it fails and the callers' own jq checks speak.
+settings_unparseable() {
+  [ -f "$SETTINGS" ] && command -v jq >/dev/null && ! jq -e . "$SETTINGS" >/dev/null 2>&1
+}
+
+unparseable_line() { echo "  !  $SETTINGS — does not parse"; }
+
 hook_wired() {
   [ -f "$SETTINGS" ] &&
     jq -e --arg c "$(hook_command "$1")" '[.hooks[]?[]?.hooks[]?.command] | index($c)' "$SETTINGS" >/dev/null
@@ -115,6 +128,7 @@ ignore_lines() {
 wire_hook() {
   local n=$1 entry tmp
   command -v jq >/dev/null || { echo "  !  $n — wiring a hook needs jq"; return; }
+  settings_unparseable && { unparseable_line; return 1; }
   # sweep-scratch deletes under these, so they must never be committed.
   [ "$n" = sweep-scratch ] && ignore_lines .scratch/ .research/
   if hook_wired "$n"; then echo "  =  $SETTINGS — $n already wired"; return; fi
@@ -199,6 +213,9 @@ prune() {
   for link in $(dangling_links); do
     rm "$link"; echo "  x  $link — removed, its kit entry is gone"; pruned_any=1
   done
+  if settings_unparseable; then
+    echo "  !  $SETTINGS — does not parse, hook entries skipped"; return
+  fi
   gone_hooks=$(dangling_hooks)
   if [ -n "$gone_hooks" ]; then
     unwire_commands "$(printf '%s\n' "$gone_hooks" | cut -f2- | jq -Rsc 'split("\n") | map(select(. != ""))')" ||
@@ -224,8 +241,11 @@ case "${1:---list}" in
       done
     done
     echo "hooks:"
+    bad_settings=0
+    if settings_unparseable; then bad_settings=1; unparseable_line; fi
     for n in $(group_names hooks); do
       if ! command -v jq >/dev/null; then state="? (needs jq)"
+      elif [ "$bad_settings" = 1 ]; then state="? (settings unparseable)"
       elif hook_wired "$n"; then state="wired"
       else state="-"; fi
       printf '  %-34s %s\n' "$n" "$state"

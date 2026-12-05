@@ -26,11 +26,11 @@ missing settings file behaves as now.
 - `link.sh` `--list`, `--prune`, and wiring a hook
 
 **Acceptance criteria:**
-- [ ] With an unparseable settings file, `--list` prints one line about it, no jq error, and shows hook wiring as unknown
-- [ ] `--prune` prunes dangling links, prints one line saying hook entries were skipped, and no jq error
-- [ ] Wiring a hook prints one line, leaves the file byte-for-byte unchanged, and exits non-zero
-- [ ] With a valid settings file, and with none, every command behaves as before
-- [ ] `--help` mentions the unparseable case
+- [x] With an unparseable settings file, `--list` prints one line about it, no jq error, and shows hook wiring as unknown
+- [x] `--prune` prunes dangling links, prints one line saying hook entries were skipped, and no jq error
+- [x] Wiring a hook prints one line, leaves the file byte-for-byte unchanged, and exits non-zero
+- [x] With a valid settings file, and with none, every command behaves as before
+- [x] `--help` mentions the unparseable case
 
 **Out of scope:**
 - Repairing or reformatting the settings file

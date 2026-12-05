@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Check bin/link.sh against a throwaway project whose .claude/settings.json
+# does not parse: --list, --prune and wiring a hook each print one line about
+# the file and no jq error; the file is never touched; and a valid or missing
+# settings file behaves as before.
+#
+#   tests/link-unparseable-settings
+#
+# Builds the projects under TMPDIR (default /tmp) and removes them after.
+# Needs git, jq. Exits non-zero on any mismatch.
+usage() {
+  awk 'NR>1 && /^#/ {sub(/^# ?/, ""); print; next} NR>1 {exit}' "$0"
+}
+case ${1:-} in -h | --help) usage; exit 0 ;; esac
+
+kit=$(cd "$(dirname "$0")/.." && pwd)
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/link-unparseable.XXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+failed=0
+check() { # $1 name, $2 condition result (0 = pass)
+  if [[ $2 == 0 ]]; then echo "ok   $1"; else echo "FAIL $1"; failed=1; fi
+}
+
+# a project with the kit copied in as .agents, and a settings file of $1 ("" for none)
+project() {
+  local p=$tmp/$2; mkdir -p "$p/.claude"
+  cp -r "$kit" "$p/.agents"; rm -rf "$p/.agents/.git" "$p/.agents/.claude" "$p/.agents/.agents"
+  [ -n "$1" ] && printf '%s' "$1" > "$p/.claude/settings.json"
+  echo "$p"
+}
+run() { (cd "$1" && shift && ./.agents/bin/link.sh "$@" 2>&1); }
+
+bad=$(project '{bad' bad)
+cp "$bad/.claude/settings.json" "$tmp/before"
+
+out=$(run "$bad" --list); rc=$?
+check "--list: one line naming the file" "$([[ $(grep -c 'settings.json — does not parse' <<<"$out") == 1 ]]; echo $?)"
+check "--list: no jq error" "$(! grep -q 'jq:' <<<"$out"; echo $?)"
+check "--list: hooks unknown, not '-'" "$([[ -n $(sed -n '/^hooks:/,$p' <<<"$out" | grep 'unparseable') ]]; echo $?)"
+
+mkdir -p "$bad/.claude/rules"; ln -s ../../.agents/rules/gone.md "$bad/.claude/rules/gone.md"
+out=$(run "$bad" --prune); rc=$?
+check "--prune: dangling link removed" "$([[ ! -L $bad/.claude/rules/gone.md ]]; echo $?)"
+check "--prune: one skipped line" "$([[ $(grep -c 'does not parse, hook entries skipped' <<<"$out") == 1 ]]; echo $?)"
+check "--prune: no jq error" "$(! grep -q 'jq:' <<<"$out"; echo $?)"
+
+out=$(run "$bad" sync-kit); rc=$?
+check "wire: one line, no jq error" "$([[ $(wc -l <<<"$out") == 1 && $out != *jq:* && $out == *'does not parse'* ]]; echo $?)"
+check "wire: exits non-zero" "$([[ $rc != 0 ]]; echo $?)"
+check "wire: file unchanged" "$(cmp -s "$tmp/before" "$bad/.claude/settings.json"; echo $?)"
+
+# valid and missing settings behave as before
+good=$(project '{}' good); none=$(project '' none)
+out=$(run "$good" --list); check "valid: hooks show '-', no parse line" "$([[ $out != *'does not parse'* && $out == *'sync-kit'*' -' ]]; echo $?)"
+out=$(run "$none" --list); check "missing: no parse line" "$([[ $out != *'does not parse'* ]]; echo $?)"
+out=$(run "$none" --prune); check "missing: nothing to prune" "$([[ $out == 'nothing to prune' ]]; echo $?)"
+out=$(run "$good" sync-kit); check "valid: wires" "$([[ $? == 0 && $out == *'->'* ]] && jq -e .hooks "$good/.claude/settings.json" >/dev/null; echo $?)"
+
+exit $failed
