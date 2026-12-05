@@ -39,7 +39,7 @@ Give each acceptance criterion its **validation**: the cheapest rung that settle
 
 1. `test`: a deterministic check, a test or a script whose output settles it.
 2. `tooling`: what the project already runs. Standard tools only, no custom lint rules.
-3. `proposed`: kit tooling that does not exist yet, drafted as its own slice, which never blocks this one. The criterion is written as the rung it falls to, naming that slice.
+3. `proposed`: kit tooling that does not exist yet, drafted as its own slice, which never blocks this one. The criterion is written as the rung it falls to, naming that slice, in the fallback form `docs/agents/SLICE-TEMPLATE.md` shows: `(validated by: tooling, until <effort>/<NNN> lands)`, or the `**Maintainer:**` mark with the same "until".
 4. The Maintainer: the `**Maintainer:**` mark is this rung's validation.
 
 Give each slice its **blocking edges**: the other slices that must complete before it can start. A slice with no blockers can start immediately.

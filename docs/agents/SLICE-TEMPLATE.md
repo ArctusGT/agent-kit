@@ -42,13 +42,13 @@ report.
 ### Criteria name their validation
 
 A criterion not marked `**Maintainer:**` ends with `(validated by: <rung>)`,
-the cheapest rung that settles it. A marked criterion carries no suffix, only
-the trailing "until `<effort>/<NNN>` lands" described below. Take the first
+the cheapest rung that settles it. A marked criterion carries no `(validated by)` suffix; while a proposal is
+pending it ends with "until `<effort>/<NNN>` lands", as below. Take the first
 rung that fits:
 
 1. `test`: a deterministic check, a test or a script whose output settles it.
 2. `tooling`: what the project already runs, its standard linters, type
-   checker or CI. Standard tools only, no custom lint rules: a custom lint
+   checker or continuous integration (CI). Standard tools only, no custom lint rules: a custom lint
    rule is new tooling, which is rung 3.
 3. `proposed`: kit tooling that does not exist yet. The proposal is drafted
    as its own slice, which never blocks this one. Nothing can check the
