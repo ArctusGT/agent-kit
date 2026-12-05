@@ -31,7 +31,7 @@ Before going further, confirm the fixed point resolves (`git rev-parse <fixed-po
 **Reviewing an effort.** Given an effort, the fixed point is the parent a slice of the effort first landed on, so two runs find the same range. `land` merges each slice's branch into main, naming `worktree-<effort>/` in the merge's message. Run in the project's main checkout:
 
 ```sh
-git log --first-parent --merges --reverse --format='%P' -F --grep="worktree-<effort>/" | awk 'NR==1{print $1}'
+git log --first-parent --merges --topo-order --reverse --format='%P' -F --grep="worktree-<effort>/" | awk 'NR==1{print $1}'
 ```
 
 It prints the first parent of the effort's oldest such merge, which is the commit before the effort's first slice landed. It prints nothing where no slice of the effort has landed; stop there, as there is no range. The range runs from that commit to `HEAD`, and the kit's comes from `kit-range` as above.
@@ -66,7 +66,7 @@ Code structure, method clarity, naming and comments are out of scope here. The s
 - The path or fetched contents of the spec.
 - The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding. Under 400 words."
 
-Given an effort, add to the brief: "The spec is `spec.md`, and the diff is everything on main since the effort's first slice landed, which can include other work; judge only against `spec.md`. Report each objective as met or not met, with evidence from the diff or a command you ran; each unwanted as respected or not; and each out-of-scope item as respected or not. Name every item of those three lists, none left out."
+Given an effort, add to the brief: "The spec is `spec.md`, and the diff is everything on main since the effort's first slice landed, which can include other work; judge only against `spec.md`. Report each objective as met or not met, with evidence from the diff or a command you ran; each unwanted as respected or not; and each out-of-scope item as respected or not. Name every item of those three lists, none left out; those items are exempt from the 400 words, so keep them as short as the items allow, and the rest stays under 400."
 
 If the spec is missing, skip the Spec sub-agent and note this in the final report.
 
