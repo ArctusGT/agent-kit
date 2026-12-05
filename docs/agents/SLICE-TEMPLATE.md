@@ -39,6 +39,20 @@ reads who checks a criterion from the mark, never from its wording, and never
 ticks a marked one until the Maintainer reports it met, then ticks it on that
 report.
 
+### Criteria name their validation
+
+Each criterion ends with `(validated by: <rung>)`, the cheapest rung that
+settles it. Take the first that fits:
+
+1. `test`: a deterministic check, a test or a script whose output settles it.
+2. `tooling`: what the project already runs, its standard linters, type
+   checker or CI. Standard tools only: a custom lint rule is new tooling,
+   not this rung.
+3. `proposed: <name>`: kit tooling that does not exist yet. The proposal is
+   its own slice, and does not block this one.
+4. The Maintainer: the `**Maintainer:**` mark above, for what no lower rung
+   can show.
+
 ### Explicit scope boundaries
 
 State what is out of scope. This prevents the agent from *gold-plating* or making assumptions about adjacent features, or proposing unsolicited work.
