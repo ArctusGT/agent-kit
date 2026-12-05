@@ -187,7 +187,7 @@ dangling_links() {
 # "<event><TAB><command>", one per line.
 dangling_hooks() {
   local event cmd script prefix='"$CLAUDE_PROJECT_DIR"/'"$REL_KIT/hooks/"
-  [ -f "$SETTINGS" ] || return 0
+  [ "$SETTINGS_STATE" = valid ] || return 0
   command -v jq >/dev/null || return 0
   while IFS=$'\t' read -r event cmd; do
     # Only the form hook_entry writes is the kit's; any other path is not ours.

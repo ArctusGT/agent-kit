@@ -30,6 +30,9 @@ project() {
 }
 run() { (cd "$1" && shift && ./.agents/bin/link.sh "$@" 2>&1); }
 
+out=$("$kit/bin/link.sh" --help)
+check "--help: mentions the unparseable case" "$([[ $out == *'does not parse'* ]]; echo $?)"
+
 bad=$(project '{bad' bad)
 cp "$bad/.claude/settings.json" "$tmp/before"
 
@@ -53,10 +56,8 @@ check "wire: file unchanged" "$(cmp -s "$tmp/before" "$bad/.claude/settings.json
 # valid and missing settings behave as before
 good=$(project '{}' good); none=$(project '' none)
 out=$(run "$good" --list); check "valid: hooks show '-', no parse line" "$([[ $out != *'does not parse'* && $out == *'sync-kit'*' -' ]]; echo $?)"
-for literal in null; do
-  literal_dir=$(project "$literal" literal-$literal); out=$(run "$literal_dir" --list)
-  check "valid JSON $literal: no parse line" "$([[ $out != *'does not parse'* && $out != *jq:* ]]; echo $?)"
-done
+literal_dir=$(project null literal-null); out=$(run "$literal_dir" --list)
+check "valid JSON null: no parse line" "$([[ $out != *'does not parse'* && $out != *jq:* ]]; echo $?)"
 out=$(run "$none" --list); check "missing: no parse line" "$([[ $out != *'does not parse'* ]]; echo $?)"
 out=$(run "$none" --prune); check "missing: nothing to prune" "$([[ $out == 'nothing to prune' ]]; echo $?)"
 out=$(run "$good" sync-kit); check "valid: wires" "$([[ $? == 0 && $out == *'->'* ]] && jq -e .hooks "$good/.claude/settings.json" >/dev/null; echo $?)"
