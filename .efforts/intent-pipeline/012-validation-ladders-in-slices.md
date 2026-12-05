@@ -38,3 +38,11 @@ template's guidance says what each rung is.
 - Building any proposed kit tooling
 - Custom lint rules derived from a spec
 - Rewriting slices already raised
+
+## Comments
+
+Two items for the Maintainer, left open when the review rounds ended.
+
+(a) The slice's Desired behavior still says a proposed criterion "falls to the next rung". The decided wording, in `SLICE-TEMPLATE.md`, is "the first rung that fits without it". That is raised text, so rewording it is the Maintainer's.
+
+(b) A proposal from the structural review, beyond this slice: make validation a single field per criterion (`test | tooling | proposed | maintainer`) that also decides who ticks it. That removes the split between the `(validated by)` suffix and the `**Maintainer:**` mark.
