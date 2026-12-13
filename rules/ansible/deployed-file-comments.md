@@ -10,6 +10,11 @@ Two forms, and no third:
 | the whole file (`template`, `copy`) | banner at top **and** tail |
 | a fragment of someone else's file | `blockinfile` with `marker_begin` / `marker_end` |
 
+Two kinds of whole file carry no banner, because the banner would break them:
+a format with no comment syntax, such as JSON, and a file whose whole content
+is one secret (`ansible-managed-files.md`). Its reasoning still goes in
+`{# #}`, or in the task beside the `copy:`.
+
 The banner text is `ansible_managed`, set once in `ansible.cfg`. Templates
 render it with `{{ ansible_managed | comment }}` at both ends, so the wording is
 single-sourced and cannot drift between files. Keep it static; a banner

@@ -8,8 +8,10 @@ content block fails at runtime:
 
     Error while resolving value for 'content': 'ansible_managed' is undefined
 
-`copy: content:` is fine only for a literal with no `ansible_managed` header
-and no template variables.
+`copy: content:` is fine for a literal with no `ansible_managed` header and no
+template variables, and for a file whose whole content is one secret, such as
+a password or an auth key read from the vault. A banner would become part of
+the secret, so that file carries none, and nothing in it needs a template.
 
 ## Why this needs a rule
 
