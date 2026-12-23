@@ -53,6 +53,7 @@ Present the proposed breakdown as a numbered list. For each slice, show:
 - **Title**: short descriptive name
 - **Blocked by**: which other slices (if any) must complete first
 - **What it delivers**: the end-to-end behaviour this slice makes work
+- **Status**: the state role it is drafted with: `ready-for-agent`, or `ready-for-human` or `needs-info` with the reason. Never `needs-triage`: the breakdown is the triage, and raising the slice accepts the Status shown
 
 Ask the user:
 

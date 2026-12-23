@@ -67,6 +67,7 @@ Said skill should contain the method of drafting the slice itself, but it *MUST*
   - An uncommitted draft, or the uncommitted part of a rework, is not implemented.
 - A slice is raised when the Maintainer says so in the conversation.
   - The Agent commits the draft as written, and the commit message names the instruction.
+  - Raising accepts the Status the draft carries. A slice drafted through `to-slices` carries the state role its breakdown proposed; `needs-triage` is for one raised without a breakdown behind it, such as a bug noticed mid-task, which still wants triage's redundancy check and reproduction.
 - A committed slice lands on the default branch straight away.
   - A slice left uncommitted is undecided or forgotten, not rejected. It is not the Agent's to revise or delete on its own; the Agent reminds the Maintainer it exists and suggests an action.
 - The Agent cherry-picks that one commit onto it in the main checkout, never the whole branch, so unreviewed work on the branch stays behind. A session isolated to a worktree cannot reach the main checkout, so the Agent leaves the worktree, keeping it, to commit the slice there.
