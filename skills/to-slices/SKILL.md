@@ -37,7 +37,9 @@ Break the work into **tracer bullet** slices.
 
 Give each acceptance criterion its **validation**: the cheapest rung that settles it, taking the first that fits. Each ends with `(validated by: <rung>)`, which also says who ticks it. The rungs, detailed in `docs/agents/SLICE-TEMPLATE.md`:
 
-1. `test`: a deterministic check, a test or a script whose output settles it.
+1. `test`: a deterministic check, a test or a script whose output settles it,
+   committed with the slice where the project keeps its tests (`tests/` where
+   it has none), so the tick stays checkable.
 2. `tooling`: what the project already runs. Standard tools only, no custom lint rules.
 3. `proposed`: kit tooling that does not exist yet, drafted as its own slice, which never blocks this one. The criterion is written as the rung it falls to, naming that slice, in the fallback form `docs/agents/SLICE-TEMPLATE.md` shows: `(validated by: tooling, until <effort>/<NNN> lands)`; any rung takes the same "until".
 4. `maintainer`: for what no lower rung can show.
@@ -53,6 +55,7 @@ Present the proposed breakdown as a numbered list. For each slice, show:
 - **Title**: short descriptive name
 - **Blocked by**: which other slices (if any) must complete first
 - **What it delivers**: the end-to-end behaviour this slice makes work
+- **Status**: the state role it is drafted with: `ready-for-agent`, or `ready-for-human` or `needs-info` with the reason. Never `needs-triage`: the breakdown is the triage, and raising the slice accepts the Status shown
 
 Ask the user:
 

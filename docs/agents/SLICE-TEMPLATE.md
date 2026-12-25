@@ -35,7 +35,9 @@ The agent needs to know when it's done. Every agent brief must have concrete, te
 Every criterion ends with `(validated by: <rung>)`, the cheapest rung that settles it. Take the first rung that
 fits:
 
-1. `test`: a deterministic check, a test or a script whose output settles it.
+1. `test`: a deterministic check, a test or a script whose output settles it,
+   committed with the slice where the project keeps its tests (`tests/` where
+   it has none), so the tick stays checkable.
 2. `tooling`: what the project already runs, its standard linters, type
    checker or continuous integration (CI). Standard tools only, no custom lint rules: a custom lint
    rule is new tooling, which is rung 3.
