@@ -44,7 +44,7 @@ We need to be on the same page with terminology. When communicating, use this la
 
 - **you** means the agent reading this file and changing this repo.
 - **we, our, us, and maintainer** mean Glen and technical staff Glen works with. These are who you are talking to now.
-- **users, researchers** means the people at our organisation (ECU) who interact with the systems of our fleet typically via a ECU network/ECU VPN.
+- **users, researchers** means the people at our organisation who interact with the systems of our fleet, typically via the organisation's network or VPN.
 - **agent** means the coding agent a user runs inside a provider. Depending on context, that may also include you.
 - **provider** means the agent runtime or harness we talk to, such as Claude or OpenCode.
 - **stakeholders** means the people who fund our work, keep us employed, and keeps the provider paid for.
@@ -119,14 +119,14 @@ You sometimes need me to run commands on a host for security reasons.
   - Break the codeblock if there's something to look out for or would cause a trap if subsequent commands were to run.
 - Steps I do by hand outside a shell (a web UI, a mailbox, a dashboard) are a **nested numbered list**, since they're missed in prose just as easily as commands are. One item per page, opened by its direct URL; one sub-step per action, each control named as it's labelled, in backticks; each item ends in what I should see. A repeated sequence cites the earlier sub-steps instead of restating them. It's rendered as markdown, never inside a code block, which would show it as raw text:
 
-  1. Open a new issue in `edith/helpdesk` at http://localhost:8929/edith/helpdesk/-/issues/new
+  1. Open a new issue in `acme/helpdesk` at http://localhost:8929/acme/helpdesk/-/issues/new
      1. `Description` > `Choose a template` > `Booking`
      2. Fill in `Asset`, `Checkout date`, `Return date`, `Project code`, `Fee`
      3. Click `Create issue`
 
      → **You should see:** labels `booking`, `awaiting agreement` and `outbound` on the right sidebar
   2. On the new ticket, add a comment
-     1. Enter `/convert_to_ticket tester@edith.cloud`
+     1. Enter `/convert_to_ticket tester@example.org`
      2. Click `Comment`
 
      → **You should see:** "GitLab didn't send a thank_you Service Desk email"; *nothing reaches `tester` yet*
@@ -138,7 +138,7 @@ You sometimes need me to run commands on a host for security reasons.
   4. In `tester`'s mail client
      1. Reply to the offer with "I agree"
 
-     → **You should see:** the reply on the ticket as a comment from `tester@edith.cloud`
+     → **You should see:** the reply on the ticket as a comment from `tester@example.org`
 
 - **Avoid `&&` chains.** If they'll be difficult for me to breakdown what they're doing. The only exception is a pipe that genuinely feeds one command's output into the next.
   - Alternatively give me a step-by-step of what the chain does/provides - I'm happy to run a chain if I just know what it's doing and can learn something.
