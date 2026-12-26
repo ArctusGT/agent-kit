@@ -30,7 +30,7 @@
 # which is merged into the project's .claude/settings.json; an event that
 # already runs the hook's command is left alone. Wiring a hook needs jq.
 # --all wires every hook along with the rest. Wiring sweep-scratch also lists
-# .scratch/ and .research/ in the project's .gitignore, once.
+# .scratch/, .research/ and CLAUDE.local.md in the project's .gitignore, once.
 #
 # Run from the kit's own root, the kit is its own project: it makes the
 # `.agents` symlink to `.`, so every `.agents/...` path resolves there, and a
@@ -138,7 +138,7 @@ wire_hook() {
   command -v jq >/dev/null || { echo "  !  $n — wiring a hook needs jq"; return; }
   [ "$SETTINGS_STATE" = unparseable ] && { unparseable_line; return 1; }
   # sweep-scratch deletes under these, so they must never be committed.
-  [ "$n" = sweep-scratch ] && ignore_lines .scratch/ .research/
+  [ "$n" = sweep-scratch ] && ignore_lines .scratch/ .research/ CLAUDE.local.md
   if [ "$(hook_state "$n")" = wired ]; then echo "  =  $SETTINGS — $n already wired"; return; fi
   entry=$(hook_entry "$KIT/hooks/$n.sh")
   mkdir -p "$(dirname "$SETTINGS")"

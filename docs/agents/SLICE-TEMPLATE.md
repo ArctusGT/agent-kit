@@ -12,6 +12,7 @@ The slice may sit for days or weeks. The codebase will change in the meantime. W
 - **Do** name specific types, function signatures, or config shapes that the agent should look for or modify
 - **Don't** reference file paths: they go stale
 - **Don't** reference line numbers
+- **Don't** name a real host, account or address in a project that will be published: name its role (AGENTS.md, Projects that will be published)
 - **Don't** assume the current implementation structure will remain the same
 
 ### Behavioral, not procedural

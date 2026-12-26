@@ -100,6 +100,14 @@ A branch, this project's or the kit's, stays off origin. Push only the two mains
 
 A script that changes anything, or whose output you report as evidence, is a file in the session's `.scratch/<session-id>/` before it runs. That folder takes the place of any scratchpad the provider names. Write it, then run it: as a file it can be read before it runs, fixed when it’s wrong, and re-run to reproduce the result. A short read-only probe can stay inline. A check that ticks a criterion validated by `test` is the exception: it is committed with the slice, as `docs/agents/SLICE-TEMPLATE.md` says.
 
+## Projects that will be published
+
+A project whose own AGENTS.md says it will be published names a role from its `GLOSSARY.md` in everything tracked (slices, specs, commit messages, AGENTS.md, checks, fixtures), never a real host, account, address, tailnet or organisation. A closed slice is deleted but stays in history, so a name written into one is permanent.
+- The real names, and quirks tied to one host, live in a gitignored `CLAUDE.local.md` at the project root, mapping each role to its real name. Claude Code loads it by itself, from a worktree under `.claude/worktrees/` too: measured on 2.1.358, in a trusted folder.
+- In chat, name the real host, as Commands requires.
+- A project that does not say so stays private, and names its hosts as usual.
+- The kit itself is published, without opting in: its own tracked files follow this rule always. The Maintainer's name is the one exception.
+
 ## Commands
 
 You sometimes need me to run commands on a host for security reasons.

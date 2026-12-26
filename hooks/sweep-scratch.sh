@@ -20,7 +20,8 @@
 #   "SessionStart": [{ "hooks": [{ "type": "command",
 #     "command": "\"$CLAUDE_PROJECT_DIR\"/.agents/hooks/sweep-scratch.sh" }] }]
 #
-# link.sh also makes sure the project's .gitignore lists .scratch/ and .research/.
+# link.sh also makes sure the project's .gitignore lists .scratch/, .research/
+# and CLAUDE.local.md.
 SCRATCH_MAX_AGE_HOURS=24
 RESEARCH_MAX_AGE_DAYS=14
 
